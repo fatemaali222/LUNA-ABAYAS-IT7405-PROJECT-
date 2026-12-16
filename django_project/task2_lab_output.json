@@ -1,0 +1,732 @@
+{
+  "0_connection_and_isolation": {
+    "ping_ok": true,
+    "mongodb_version": "9.0.4",
+    "connected_database": "abaya_store_task2_lab",
+    "production_database_untouched": "abaya_store",
+    "lab_tag": "it7405-task2-isolated-lab",
+    "lab_run_id": "run-a1b0d63d78"
+  },
+  "1_create_operations": {
+    "insert_one_collection_id": "6b2258b3cef91664e9af9f06",
+    "insert_one_category_id": "6b2258b3cef91664e9af9f07",
+    "insert_one_customer_id": "6b2258b3cef91664e9af9f08",
+    "insert_one_cart_id": "6b2258b3cef91664e9af9f09",
+    "insert_one_product_id": "6b2258b3cef91664e9af9f0a",
+    "insert_many_product_ids": [
+      "6b2258b3cef91664e9af9f0b",
+      "6b2258b3cef91664e9af9f0c"
+    ]
+  },
+  "2_read_operations": {
+    "find_one_equality_and_projection": {
+      "slug": "lab-mirage-velvet-run-a1b0d63d78",
+      "name": {
+        "en": "Mirage Velvet Abaya"
+      },
+      "price_bhd": 55.0,
+      "stock_quantity": 20
+    },
+    "find_multi_condition_sorted_price_asc": [
+      {
+        "slug": "lab-sahar-linen-run-a1b0d63d78",
+        "name": {
+          "en": "Sahar Linen Abaya"
+        },
+        "price_bhd": 38.5,
+        "stock_quantity": 12
+      },
+      {
+        "slug": "lab-mirage-velvet-run-a1b0d63d78",
+        "name": {
+          "en": "Mirage Velvet Abaya"
+        },
+        "price_bhd": 55.0,
+        "stock_quantity": 20
+      },
+      {
+        "slug": "lab-noor-crepe-run-a1b0d63d78",
+        "name": {
+          "en": "Noor Crepe Abaya"
+        },
+        "price_bhd": 68.0,
+        "stock_quantity": 3
+      }
+    ],
+    "and_with_gt_and_lt": [
+      {
+        "slug": "lab-mirage-velvet-run-a1b0d63d78",
+        "price_bhd": 55.0
+      },
+      {
+        "slug": "lab-sahar-linen-run-a1b0d63d78",
+        "price_bhd": 38.5
+      }
+    ],
+    "or_velvet_or_low_stock": [
+      {
+        "slug": "lab-mirage-velvet-run-a1b0d63d78",
+        "stock_quantity": 20,
+        "material": "Velvet"
+      },
+      {
+        "slug": "lab-noor-crepe-run-a1b0d63d78",
+        "stock_quantity": 3,
+        "material": "Crepe"
+      }
+    ],
+    "nin_excluding_bisht_and_cloche": [
+      {
+        "slug": "lab-sahar-linen-run-a1b0d63d78",
+        "style": "Open Abaya"
+      }
+    ],
+    "elemMatch_embedded_available_colours": [
+      {
+        "slug": "lab-mirage-velvet-run-a1b0d63d78",
+        "available_colours": [
+          {
+            "code": "deep-plum",
+            "label": {
+              "en": "Deep Plum"
+            },
+            "hex": "#502636"
+          },
+          {
+            "code": "black",
+            "label": {
+              "en": "Midnight Black"
+            },
+            "hex": "#181818"
+          }
+        ]
+      }
+    ],
+    "elemMatch_embedded_variant_stock": [
+      {
+        "slug": "lab-mirage-velvet-run-a1b0d63d78",
+        "variant_stock": [
+          {
+            "colour": "Deep Plum",
+            "size": "52",
+            "stock_quantity": 10,
+            "low_stock_threshold": 5
+          },
+          {
+            "colour": "Midnight Black",
+            "size": "54",
+            "stock_quantity": 10,
+            "low_stock_threshold": 5
+          }
+        ]
+      }
+    ],
+    "exists_false_missing_seasonal_discount_count": 3,
+    "exists_false_slugs": [
+      "lab-mirage-velvet-run-a1b0d63d78",
+      "lab-sahar-linen-run-a1b0d63d78",
+      "lab-noor-crepe-run-a1b0d63d78"
+    ],
+    "exists_true_with_tags": [
+      {
+        "slug": "lab-mirage-velvet-run-a1b0d63d78",
+        "tags": [
+          "winter",
+          "evening"
+        ]
+      },
+      {
+        "slug": "lab-sahar-linen-run-a1b0d63d78",
+        "tags": [
+          "summer",
+          "daily"
+        ]
+      }
+    ]
+  },
+  "3_update_and_replace": {
+    "update_one_matched": 1,
+    "update_one_modified": 1,
+    "update_one_resulting_doc": {
+      "slug": "lab-mirage-velvet-run-a1b0d63d78",
+      "price_bhd": 59.0,
+      "stock_quantity": 18,
+      "tags": [
+        "winter",
+        "evening",
+        "limited-edition"
+      ],
+      "seasonal_discount_bhd": 2.0
+    },
+    "update_many_matched": 2,
+    "update_many_modified": 2,
+    "replace_one_matched": 1,
+    "replace_one_modified": 1
+  },
+  "4_bson_types_and_data_modelling": {
+    "live_field_type_inspection": {
+      "_id": {
+        "python_runtime_type": "ObjectId",
+        "mongodb_bson_storage_type": "objectId"
+      },
+      "collection_id": {
+        "python_runtime_type": "ObjectId",
+        "mongodb_bson_storage_type": "objectId"
+      },
+      "slug": {
+        "python_runtime_type": "str",
+        "mongodb_bson_storage_type": "string"
+      },
+      "price_bhd": {
+        "python_runtime_type": "float",
+        "mongodb_bson_storage_type": "double"
+      },
+      "stock_quantity": {
+        "python_runtime_type": "int",
+        "mongodb_bson_storage_type": "int"
+      },
+      "is_available": {
+        "python_runtime_type": "bool",
+        "mongodb_bson_storage_type": "bool"
+      },
+      "created_at": {
+        "python_runtime_type": "datetime",
+        "mongodb_bson_storage_type": "date"
+      },
+      "name": {
+        "python_runtime_type": "dict",
+        "mongodb_bson_storage_type": "object"
+      },
+      "available_sizes": {
+        "python_runtime_type": "list",
+        "mongodb_bson_storage_type": "array"
+      },
+      "variant_stock": {
+        "python_runtime_type": "list",
+        "mongodb_bson_storage_type": "array"
+      }
+    },
+    "bson_data_types_explained": [
+      {
+        "bson_type": "ObjectId (BSON `objectId`, 12-byte identifier)",
+        "python_type": "bson.objectid.ObjectId",
+        "fields_in_luna_abayas": [
+          "_id",
+          "collection_id",
+          "category_id",
+          "customer_id",
+          "product_id"
+        ],
+        "why_used": "Globally unique, compact primary keys and cross-collection references with an embedded creation timestamp."
+      },
+      {
+        "bson_type": "String (BSON `string`, UTF-8)",
+        "python_type": "str",
+        "fields_in_luna_abayas": [
+          "slug",
+          "sku",
+          "order_number",
+          "status",
+          "phone_digits",
+          "name.en",
+          "available_sizes[]"
+        ],
+        "why_used": "Stores URL slugs, English UTF-8 product titles and descriptions, SKUs, workflow status labels, and normalized GCC phone digits."
+      },
+      {
+        "bson_type": "Double (BSON `double`, 64-bit IEEE 754 floating-point)",
+        "python_type": "float",
+        "fields_in_luna_abayas": [
+          "price_bhd",
+          "subtotal_bhd",
+          "delivery_charge_bhd",
+          "total_bhd",
+          "inventory_materials.stock_quantity (metres)"
+        ],
+        "why_used": "Represents Bahraini Dinar (BHD, 3-decimal) monetary amounts for range queries ($gte/$lte) and fractional Shila fabric lengths in metres."
+      },
+      {
+        "bson_type": "Integer — Int32 / Int64 (BSON `int` 32-bit signed; BSON `long` 64-bit signed when outside ±2,147,483,647)",
+        "python_type": "int (Python arbitrary-precision int serialized by PyMongo as BSON `int` / Int32 for normal counts, or `long` / Int64 via bson.Int64 / >32-bit values)",
+        "fields_in_luna_abayas": [
+          "stock_quantity (finished units)",
+          "low_stock_threshold",
+          "variant_stock[].stock_quantity",
+          "order.items[].quantity",
+          "collections.display_order",
+          "sales_count"
+        ],
+        "why_used": "Exact whole-number counts supporting atomic `$inc` stock deductions/restorations and numeric collection ordering."
+      },
+      {
+        "bson_type": "Boolean (BSON `bool`)",
+        "python_type": "bool",
+        "fields_in_luna_abayas": [
+          "is_available",
+          "is_published",
+          "is_archived",
+          "is_featured",
+          "stock_deducted",
+          "include_shila"
+        ],
+        "why_used": "Compact true/false state flags for storefront visibility, featured collections, Shila add-on toggles, and idempotent stock deduction guards."
+      },
+      {
+        "bson_type": "Date (BSON `date`, 64-bit UTC milliseconds since Unix epoch)",
+        "python_type": "datetime.datetime (timezone-aware UTC via tz_aware=True)",
+        "fields_in_luna_abayas": [
+          "created_at",
+          "updated_at",
+          "status_history[].updated_at"
+        ],
+        "why_used": "Enables chronological sorting and compound indexing (e.g. idx_orders_customer_recent) across timezones before converting to Asia/Bahrain for display."
+      },
+      {
+        "bson_type": "Embedded Document (BSON `object`)",
+        "python_type": "dict",
+        "fields_in_luna_abayas": [
+          "name.{en}",
+          "views.{front,side,back}",
+          "colour_views.<colour>",
+          "orders.customer_snapshot"
+        ],
+        "why_used": "Co-locates tightly coupled 1:1 sub-structures inside the parent document so a single read returns structured labels, imagery, or immutable checkout details."
+      },
+      {
+        "bson_type": "Array — scalar & array of embedded documents (BSON `array`)",
+        "python_type": "list (list[str] or list[dict])",
+        "fields_in_luna_abayas": [
+          "available_sizes",
+          "tags",
+          "available_colours",
+          "variant_stock",
+          "order.items",
+          "status_history",
+          "customers.addresses"
+        ],
+        "why_used": "Stores bounded multi-valued attributes and nested line items directly inside their aggregate root, queried atomically with `$elemMatch` and `$push`."
+      }
+    ],
+    "relationships_and_cardinality": {
+      "one_to_one_embedded": [
+        "products (1) -> views.{front,side,back} (1) and name.{en} (1) (strictly 1:1 co-located metadata read with every product)",
+        "orders (1) -> customer_snapshot (1) (immutable 1:1 snapshot of recipient name, phone, and address captured at checkout)"
+      ],
+      "non_enforced_referenced_cart_relationship": [
+        "customers -> carts via carts.customer_id: NOT a database-enforced 1:1 relationship. In `apps/core/mongo.py`, `idx_carts_customer_id` is a non-unique sparse index (`sparse=True`, without `unique=True`). `CartRepository.save_cart_items()` and `save_wishlist_slugs()` intend one active cart per signed-in customer via application-level `update_one({'customer_id': customer_id}, ..., upsert=True)` and `merge_guest_cart_into_customer()`, while anonymous guest carts store `customer_id: None` keyed by `session_key`. Because MongoDB does not enforce uniqueness on `carts.customer_id`, multiple cart documents for the same customer_id are technically possible at the database layer (strict 1:1 enforcement would require auditing production `carts` for duplicates before adding a partial unique index on ObjectId customer_id)."
+      ],
+      "one_to_many_referenced": [
+        "collections (1) -> products (N) via products.collection_id",
+        "categories (1) -> products (N) via products.category_id",
+        "customers (1) -> orders (N) via orders.customer_id (orders grow unboundedly over time)"
+      ],
+      "one_to_many_embedded": [
+        "orders (1) -> items (N) & status_history (N) (preserves immutable price/colour/size/Shila snapshot at checkout)",
+        "products (1) -> variant_stock (N) & available_colours (N) (loaded atomically on product detail & storefront cards)",
+        "customers (1) -> addresses (N) (bounded delivery book read in one query during checkout)"
+      ]
+    },
+    "real_website_repository_cross_reference": {
+      "product_create_and_edit": "apps/core/repositories.py -> CatalogRepository.create_product(), update_product()",
+      "product_storefront_catalogue_and_queries": "apps/core/repositories.py -> CatalogRepository.filter_catalogue() (/categories/) & CatalogRepository.query_products() (/ & /products/<slug>/)",
+      "variant_stock_updates": "apps/core/repositories.py -> CatalogRepository.update_product_stock() & apps/core/inventory_repository.py -> InventoryRepository.adjust_finished_abaya_stock() (writes audit logs to inventory_logs)",
+      "customer_registration_and_lookup": "apps/core/repositories.py -> CustomerRepository.register_customer(), authenticate_customer(), find_by_phone(), find_by_email(), get_by_id()",
+      "cart_persistence_and_merge": "apps/core/repositories.py -> CartRepository.get_cart_doc(), save_cart_items(), merge_guest_cart_into_customer()",
+      "order_checkout_history_and_status": "apps/core/repositories.py -> OrderRepository.create_order(), get_customer_orders(), update_order_status()"
+    }
+  },
+  "5_relevant_indexes": {
+    "indexes_by_collection": {
+      "products": [
+        "_id_",
+        "idx_products_slug_unique",
+        "idx_products_category_price",
+        "idx_products_collection_avail_price"
+      ],
+      "customers": [
+        "_id_",
+        "idx_customers_phone_unique"
+      ],
+      "carts": [
+        "_id_",
+        "idx_carts_customer_id"
+      ],
+      "orders": [
+        "_id_",
+        "idx_orders_number_unique",
+        "idx_orders_customer_recent"
+      ]
+    },
+    "index_justifications": {
+      "idx_products_slug_unique": "Enforces unique storefront product URLs and supports O(log n) lookup on /products/<slug>/.",
+      "idx_products_collection_avail_price": "Supports collection catalogue pages filtering by collection_id and is_available with price sorting.",
+      "idx_products_category_price": "Directly supports Analysis A and CatalogRepository.query_products() / filter_catalogue() by matching category_id equality first and traversing price_bhd in ascending index order (eliminating COLLSCAN and blocking in-memory SORT).",
+      "idx_customers_phone_unique": "Enforces unique normalized GCC customer phone numbers and speeds up login/OTP lookups.",
+      "idx_carts_customer_id": "Non-unique sparse index speeding up cart lookup by customer_id while allowing anonymous guest carts with customer_id=None.",
+      "idx_orders_number_unique": "Enforces unique human-readable order numbers and accelerates order tracking queries.",
+      "idx_orders_customer_recent": "Directly supports Analysis B and OrderRepository.get_customer_orders() on /account/ by matching customer_id equality and returning orders pre-sorted by created_at descending without an in-memory SORT."
+    }
+  },
+  "6a_explain_products_category_price": {
+    "dataset_size_in_lab_products": 163,
+    "dropped_indexes_before_unindexed_run": [
+      "idx_products_category_price",
+      "idx_products_collection_avail_price"
+    ],
+    "query_filter": {
+      "is_archived": {
+        "$ne": true
+      },
+      "is_published": {
+        "$ne": false
+      },
+      "category_id": "6b2258b3cef91664e9af9f0d",
+      "price_bhd": {
+        "$gte": 35.0,
+        "$lte": 55.0
+      }
+    },
+    "sort": {
+      "price_bhd": 1
+    },
+    "supporting_index": "idx_products_category_price (category_id: 1, price_bhd: 1)",
+    "without_index_actual": {
+      "executionSuccess": true,
+      "winningPlan": {
+        "isCached": false,
+        "stage": "SORT",
+        "sortPattern": {
+          "price_bhd": 1
+        },
+        "memLimit": 104857600,
+        "type": "simple",
+        "inputStage": {
+          "stage": "COLLSCAN",
+          "filter": {
+            "$and": [
+              {
+                "category_id": {
+                  "$eq": "6b2258b3cef91664e9af9f0d"
+                }
+              },
+              {
+                "price_bhd": {
+                  "$lte": 55.0
+                }
+              },
+              {
+                "price_bhd": {
+                  "$gte": 35.0
+                }
+              },
+              {
+                "is_archived": {
+                  "$not": {
+                    "$eq": true
+                  }
+                }
+              },
+              {
+                "is_published": {
+                  "$not": {
+                    "$eq": false
+                  }
+                }
+              }
+            ]
+          },
+          "nss": "abaya_store_task2_lab.products",
+          "direction": "forward"
+        }
+      },
+      "pipelineStages": [
+        "SORT",
+        "COLLSCAN"
+      ],
+      "executionStage": "COLLSCAN",
+      "indexUsed": null,
+      "inMemorySortRequired": true,
+      "nReturned": 6,
+      "totalKeysExamined": 0,
+      "totalDocsExamined": 163,
+      "executionTimeMillis": 2
+    },
+    "with_index_actual": {
+      "executionSuccess": true,
+      "winningPlan": {
+        "isCached": false,
+        "stage": "FETCH",
+        "filter": {
+          "$and": [
+            {
+              "is_archived": {
+                "$not": {
+                  "$eq": true
+                }
+              }
+            },
+            {
+              "is_published": {
+                "$not": {
+                  "$eq": false
+                }
+              }
+            }
+          ]
+        },
+        "nss": "abaya_store_task2_lab.products",
+        "inputStage": {
+          "stage": "IXSCAN",
+          "nss": "abaya_store_task2_lab.products",
+          "keyPattern": {
+            "category_id": 1,
+            "price_bhd": 1
+          },
+          "indexName": "idx_products_category_price",
+          "isMultiKey": false,
+          "multiKeyPaths": {
+            "category_id": [],
+            "price_bhd": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward",
+          "indexBounds": {
+            "category_id": [
+              "[ObjectId('6b2258b3cef91664e9af9f0d'), ObjectId('6b2258b3cef91664e9af9f0d')]"
+            ],
+            "price_bhd": [
+              "[35.0, 55.0]"
+            ]
+          }
+        }
+      },
+      "pipelineStages": [
+        "FETCH",
+        "IXSCAN(idx_products_category_price)"
+      ],
+      "executionStage": "IXSCAN",
+      "indexUsed": "idx_products_category_price",
+      "inMemorySortRequired": false,
+      "nReturned": 6,
+      "totalKeysExamined": 6,
+      "totalDocsExamined": 6,
+      "executionTimeMillis": 2
+    },
+    "stage_validation": {
+      "analysis": "Analysis A (products: visibility + category_id + price_bhd range/sort)",
+      "validated": true,
+      "unindexed_check": {
+        "step": "Analysis A — Unindexed baseline",
+        "passed": true,
+        "expected_stage": "COLLSCAN",
+        "actual_stage": "COLLSCAN",
+        "expected_index": null,
+        "actual_index": null,
+        "pipeline_stages": [
+          "SORT",
+          "COLLSCAN"
+        ],
+        "issues": []
+      },
+      "indexed_check": {
+        "step": "Analysis A — Indexed run",
+        "passed": true,
+        "expected_stage": "IXSCAN",
+        "actual_stage": "IXSCAN",
+        "expected_index": "idx_products_category_price",
+        "actual_index": "idx_products_category_price",
+        "pipeline_stages": [
+          "FETCH",
+          "IXSCAN(idx_products_category_price)"
+        ],
+        "issues": []
+      },
+      "unindexed_stage_confirmed": "COLLSCAN",
+      "indexed_stage_confirmed": "IXSCAN",
+      "expected_index_confirmed": "idx_products_category_price",
+      "nReturned_consistent": 6,
+      "totalDocsExamined_before": 163,
+      "totalDocsExamined_after": 6,
+      "docs_examined_saved": 157,
+      "errors": []
+    },
+    "real_website_usage": "Exact storefront query pattern from `apps/core/repositories.py` -> `CatalogRepository.query_products()` (`is_archived != True`, `is_published != False`, `category_id`, `price_bhd` `$gte`/`$lte`, sorted by `price_bhd` ascending) and the category + price + Low-to-High sort path of `CatalogRepository.filter_catalogue()` on `/categories/`.",
+    "observed_result_summary": "Unindexed stage=COLLSCAN (index=None, inMemorySort=True, docsExamined=163, nReturned=6) vs Indexed stage=IXSCAN (index=idx_products_category_price, inMemorySort=False, keysExamined=6, docsExamined=6, nReturned=6).",
+    "execution_plan_explanation": {
+      "execution_plan_before_index": "Without a supporting index, MongoDB executed COLLSCAN (stages: ['SORT', 'COLLSCAN']; inMemorySortRequired=True).",
+      "execution_plan_after_index": "With idx_products_category_price, MongoDB executed IXSCAN (stages: ['FETCH', 'IXSCAN(idx_products_category_price)']; inMemorySortRequired=False).",
+      "index_used": {
+        "before": null,
+        "after": "idx_products_category_price"
+      },
+      "documents_examined": {
+        "before": 163,
+        "after": 6,
+        "keys_examined_after": 6,
+        "documents_returned": 6,
+        "documents_saved": 157
+      },
+      "how_index_supports_query": "The compound key (category_id: 1, price_bhd: 1) narrows directly to the target category equality predicate first and then walks the B-tree slice for 35.0 <= price_bhd <= 55.0 already ordered by price_bhd ascending, avoiding both a full collection scan and an in-memory SORT stage."
+    }
+  },
+  "6b_explain_orders_customer_recent": {
+    "dataset_size_in_lab_orders": 160,
+    "dropped_indexes_before_unindexed_run": [
+      "idx_orders_customer_recent"
+    ],
+    "query_filter": {
+      "customer_id": "6b2258b3cef91664e9af9f08"
+    },
+    "sort": {
+      "created_at": -1
+    },
+    "supporting_index": "idx_orders_customer_recent (customer_id: 1, created_at: -1)",
+    "without_index_actual": {
+      "executionSuccess": true,
+      "winningPlan": {
+        "isCached": false,
+        "stage": "SORT",
+        "sortPattern": {
+          "created_at": -1
+        },
+        "memLimit": 104857600,
+        "type": "simple",
+        "inputStage": {
+          "stage": "COLLSCAN",
+          "filter": {
+            "customer_id": {
+              "$eq": "6b2258b3cef91664e9af9f08"
+            }
+          },
+          "nss": "abaya_store_task2_lab.orders",
+          "direction": "forward"
+        }
+      },
+      "pipelineStages": [
+        "SORT",
+        "COLLSCAN"
+      ],
+      "executionStage": "COLLSCAN",
+      "indexUsed": null,
+      "inMemorySortRequired": true,
+      "nReturned": 16,
+      "totalKeysExamined": 0,
+      "totalDocsExamined": 160,
+      "executionTimeMillis": 0
+    },
+    "with_index_actual": {
+      "executionSuccess": true,
+      "winningPlan": {
+        "isCached": false,
+        "stage": "FETCH",
+        "nss": "abaya_store_task2_lab.orders",
+        "inputStage": {
+          "stage": "IXSCAN",
+          "nss": "abaya_store_task2_lab.orders",
+          "keyPattern": {
+            "customer_id": 1,
+            "created_at": -1
+          },
+          "indexName": "idx_orders_customer_recent",
+          "isMultiKey": false,
+          "multiKeyPaths": {
+            "customer_id": [],
+            "created_at": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward",
+          "indexBounds": {
+            "customer_id": [
+              "[ObjectId('6b2258b3cef91664e9af9f08'), ObjectId('6b2258b3cef91664e9af9f08')]"
+            ],
+            "created_at": [
+              "[MaxKey, MinKey]"
+            ]
+          }
+        }
+      },
+      "pipelineStages": [
+        "FETCH",
+        "IXSCAN(idx_orders_customer_recent)"
+      ],
+      "executionStage": "IXSCAN",
+      "indexUsed": "idx_orders_customer_recent",
+      "inMemorySortRequired": false,
+      "nReturned": 16,
+      "totalKeysExamined": 16,
+      "totalDocsExamined": 16,
+      "executionTimeMillis": 1
+    },
+    "stage_validation": {
+      "analysis": "Analysis B (orders: customer_id sorted by created_at DESC)",
+      "validated": true,
+      "unindexed_check": {
+        "step": "Analysis B — Unindexed baseline",
+        "passed": true,
+        "expected_stage": "COLLSCAN",
+        "actual_stage": "COLLSCAN",
+        "expected_index": null,
+        "actual_index": null,
+        "pipeline_stages": [
+          "SORT",
+          "COLLSCAN"
+        ],
+        "issues": []
+      },
+      "indexed_check": {
+        "step": "Analysis B — Indexed run",
+        "passed": true,
+        "expected_stage": "IXSCAN",
+        "actual_stage": "IXSCAN",
+        "expected_index": "idx_orders_customer_recent",
+        "actual_index": "idx_orders_customer_recent",
+        "pipeline_stages": [
+          "FETCH",
+          "IXSCAN(idx_orders_customer_recent)"
+        ],
+        "issues": []
+      },
+      "unindexed_stage_confirmed": "COLLSCAN",
+      "indexed_stage_confirmed": "IXSCAN",
+      "expected_index_confirmed": "idx_orders_customer_recent",
+      "nReturned_consistent": 16,
+      "totalDocsExamined_before": 160,
+      "totalDocsExamined_after": 16,
+      "docs_examined_saved": 144,
+      "errors": []
+    },
+    "real_website_usage": "Exact customer order-history query from `apps/core/repositories.py` -> `OrderRepository.get_customer_orders()` on `/account/` (`db.orders.find({'customer_id': customer_id}).sort('created_at', DESCENDING)`).",
+    "observed_result_summary": "Unindexed stage=COLLSCAN (index=None, inMemorySort=True, docsExamined=160, nReturned=16) vs Indexed stage=IXSCAN (index=idx_orders_customer_recent, inMemorySort=False, keysExamined=16, docsExamined=16, nReturned=16).",
+    "execution_plan_explanation": {
+      "execution_plan_before_index": "Without a supporting index, MongoDB executed COLLSCAN (stages: ['SORT', 'COLLSCAN']; inMemorySortRequired=True).",
+      "execution_plan_after_index": "With idx_orders_customer_recent, MongoDB executed IXSCAN (stages: ['FETCH', 'IXSCAN(idx_orders_customer_recent)']; inMemorySortRequired=False).",
+      "index_used": {
+        "before": null,
+        "after": "idx_orders_customer_recent"
+      },
+      "documents_examined": {
+        "before": 160,
+        "after": 16,
+        "keys_examined_after": 16,
+        "documents_returned": 16,
+        "documents_saved": 144
+      },
+      "how_index_supports_query": "The compound key (customer_id: 1, created_at: -1) locates only the target customer's order entries and reads them already sorted newest-first by created_at descending, avoiding both a full collection scan and an in-memory SORT."
+    }
+  },
+  "7_delete_operations": {
+    "delete_one_product": 1,
+    "delete_many_remaining_lab_products": 162,
+    "delete_many_lab_orders": 160,
+    "delete_one_lab_cart": 1,
+    "delete_one_lab_customer": 1,
+    "delete_one_lab_category": 1,
+    "delete_one_lab_collection": 1
+  }
+}
