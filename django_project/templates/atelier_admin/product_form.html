@@ -1,0 +1,789 @@
+{% extends "atelier_admin/admin_base.html" %}
+
+{% block title %}{% if mode == 'edit' %}Edit {{ product.name.en }}{% else %}New Abaya{% endif %} — LUNA Atelier Admin{% endblock %}
+{% block page_heading %}{% if mode == 'edit' %}Edit Abaya: {{ product.name.en }}{% else %}Add New Abaya to Inventory{% endif %}{% endblock %}
+
+{% block content %}
+<div class="luna-admin-card p-3 p-md-4">
+  <form method="post" enctype="multipart/form-data" id="lunaProductForm" novalidate>
+    {% csrf_token %}
+    {% if submission_token %}<input type="hidden" name="submission_token" value="{{ submission_token }}" />{% endif %}
+    {{ form.variant_stock_json }}
+    {{ form.stock_quantity }}
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger small">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="row g-3">
+      <div class="col-12 col-md-8">
+        <label class="form-label small fw-semibold" for="{{ form.name_en.id_for_label }}">{{ form.name_en.label }} *</label>
+        {{ form.name_en }}
+        <div class="text-danger small">{{ form.name_en.errors }}</div>
+      </div>
+      <div class="col-12 col-md-4">
+        <label class="form-label small fw-semibold" for="{{ form.slug.id_for_label }}">{{ form.slug.label }}</label>
+        {{ form.slug }}
+        <div class="text-danger small">{{ form.slug.errors }}</div>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <label class="form-label small fw-semibold" for="{{ form.collection_id.id_for_label }}">{{ form.collection_id.label }}</label>
+        {{ form.collection_id }}
+        <div class="text-danger small">{{ form.collection_id.errors }}</div>
+      </div>
+      <div class="col-12 col-md-4">
+        <label class="form-label small fw-semibold" for="{{ form.category_id.id_for_label }}">{{ form.category_id.label }} *</label>
+        {{ form.category_id }}
+        <div class="text-danger small">{{ form.category_id.errors }}</div>
+      </div>
+      <div class="col-12 col-md-4">
+        <label class="form-label small fw-semibold" for="{{ form.badge.id_for_label }}">{{ form.badge.label }}</label>
+        {{ form.badge }}
+      </div>
+
+      <div class="col-12 col-md-4">
+        <label class="form-label small fw-semibold" for="{{ form.price_bhd.id_for_label }}">{{ form.price_bhd.label }} *</label>
+        {{ form.price_bhd }}
+        <div class="text-danger small">{{ form.price_bhd.errors }}</div>
+      </div>
+      <div class="col-12 col-md-4">
+        <label class="form-label small fw-semibold" for="{{ form.original_price_bhd.id_for_label }}">{{ form.original_price_bhd.label }}</label>
+        {{ form.original_price_bhd }}
+        <div class="form-text" style="font-size: 0.72rem;">Optional higher compare-at price for discount badge (e.g. -15%).</div>
+        <div class="text-danger small">{{ form.original_price_bhd.errors }}</div>
+      </div>
+      <div class="col-12 col-md-4">
+        <label class="form-label small fw-semibold">Computed Variant Stock</label>
+        <div class="form-control form-control-sm bg-light fw-bold tabular-nums d-flex align-items-center justify-content-between" id="computedTotalVariantStock">
+          <span>{% if product.stock_quantity %}{{ product.stock_quantity }}{% else %}0{% endif %} pcs</span>
+          <span class="badge text-bg-light border text-muted fw-normal">Auto-sum</span>
+        </div>
+        <div class="form-text" style="font-size: 0.72rem;">Calculated automatically from the Colour × Gulf Size table below.</div>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <label class="form-label small fw-semibold" for="{{ form.style.id_for_label }}">{{ form.style.label }}</label>
+        {{ form.style }}
+      </div>
+      <div class="col-12 col-md-4">
+        <label class="form-label small fw-semibold" for="{{ form.sleeve_type.id_for_label }}">{{ form.sleeve_type.label }}</label>
+        {{ form.sleeve_type }}
+      </div>
+      <div class="col-12 col-md-4">
+        <label class="form-label small fw-semibold" for="{{ form.material.id_for_label }}">{{ form.material.label }}</label>
+        {{ form.material }}
+      </div>
+
+      <div class="col-12 col-md-6">
+        <label class="form-label small fw-semibold" for="{{ form.colours_csv.id_for_label }}">{{ form.colours_csv.label }}</label>
+        {{ form.colours_csv }}
+        <div class="form-text" style="font-size: 0.72rem;">Comma-separated colours (e.g. Black, Espresso). Variant rows below update automatically.</div>
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="form-label small fw-semibold" for="{{ form.sizes_csv.id_for_label }}">{{ form.sizes_csv.label }}</label>
+        {{ form.sizes_csv }}
+        <div class="form-text" style="font-size: 0.72rem;">Comma-separated Gulf sizes (e.g. 52, 54, 56, 58). Variant rows below update automatically.</div>
+      </div>
+
+      <div class="col-12">
+        <label class="form-label small fw-semibold" for="{{ form.description_en.id_for_label }}">{{ form.description_en.label }}</label>
+        {{ form.description_en }}
+      </div>
+
+      <div class="col-12">
+        <hr class="my-1" />
+        <h2 class="h6 fw-bold mb-1">Product Photography (Separate Front, Side &amp; Back Views)</h2>
+        <p class="small text-muted mb-0">Uploaded Front, Side, and Back photos appear automatically in the existing 3-view storefront product viewer.</p>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <label class="form-label small fw-semibold">{{ form.front_image_url.label }}</label>
+        {{ form.front_image_url }}
+        <div class="text-danger small">{{ form.front_image_url.errors }}</div>
+        <label class="form-label small text-muted mt-2">{{ form.front_image_upload.label }}</label>
+        {{ form.front_image_upload }}
+        <div class="text-danger small">{{ form.front_image_upload.errors }}</div>
+        {% if product.views.front or product.images.0 %}
+        <div class="mt-2">
+          <img src="{{ product.views.front|default:product.images.0 }}" alt="Front view" class="rounded border" style="max-height: 120px; width: auto; object-fit: contain; background: #f3efe9;" />
+        </div>
+        {% endif %}
+      </div>
+      <div class="col-12 col-md-4">
+        <label class="form-label small fw-semibold">{{ form.side_image_url.label }}</label>
+        {{ form.side_image_url }}
+        <div class="text-danger small">{{ form.side_image_url.errors }}</div>
+        <label class="form-label small text-muted mt-2">{{ form.side_image_upload.label }}</label>
+        {{ form.side_image_upload }}
+        <div class="text-danger small">{{ form.side_image_upload.errors }}</div>
+        {% if product.views.side %}
+        <div class="mt-2">
+          <img src="{{ product.views.side }}" alt="Side view" class="rounded border" style="max-height: 120px; width: auto; object-fit: contain; background: #f3efe9;" />
+        </div>
+        {% endif %}
+      </div>
+      <div class="col-12 col-md-4">
+        <label class="form-label small fw-semibold">{{ form.back_image_url.label }}</label>
+        {{ form.back_image_url }}
+        <div class="text-danger small">{{ form.back_image_url.errors }}</div>
+        <label class="form-label small text-muted mt-2">{{ form.back_image_upload.label }}</label>
+        {{ form.back_image_upload }}
+        <div class="text-danger small">{{ form.back_image_upload.errors }}</div>
+        {% if product.views.back %}
+        <div class="mt-2">
+          <img src="{{ product.views.back }}" alt="Back view" class="rounded border" style="max-height: 120px; width: auto; object-fit: contain; background: #f3efe9;" />
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Colour-Specific Images (Independent Front, Side & Back per Colour) -->
+      <div class="col-12" id="colourSpecificImagesSection">
+        <hr class="my-1" />
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+          <div>
+            <h2 class="h6 fw-bold mb-1">Colour-Specific Images</h2>
+            <p class="small text-muted mb-0">Upload, replace, or remove independent Front, Side, and Back images for each assigned colour. Colours without custom images automatically use the product-level fallback images above.</p>
+          </div>
+        </div>
+        <div id="colourSpecificImagesContainer" class="d-flex flex-column gap-3"
+             data-fallback-front="{{ product_fallback_views.front|default:'' }}"
+             data-fallback-side="{{ product_fallback_views.side|default:'' }}"
+             data-fallback-back="{{ product_fallback_views.back|default:'' }}">
+          {% for section in colour_image_sections %}
+          <div class="border rounded-3 p-3 bg-light bg-opacity-50 js-colour-img-section"
+               data-colour-key="{{ section.key }}"
+               data-colour-label="{{ section.label }}">
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-2 pb-2 border-bottom">
+              <div class="d-flex align-items-center gap-2">
+                <span class="rounded-circle border d-inline-block flex-shrink-0"
+                      style="width: 16px; height: 16px; background-color: {{ section.hex|default:'#502636' }};"
+                      aria-hidden="true"></span>
+                <span class="fw-bold small">{{ section.label }}</span>
+              </div>
+              <span class="badge text-bg-light border text-muted fw-normal">Front · Side · Back</span>
+            </div>
+            <div class="row g-3">
+              {% for slot in section.slots %}
+              <div class="col-12 col-md-4 js-colour-img-slot" data-angle="{{ slot.angle }}">
+                <div class="d-flex align-items-center justify-content-between gap-1 mb-1">
+                  <label class="form-label small fw-semibold mb-0" for="file_{{ section.key }}_{{ slot.angle }}">{{ slot.title }}</label>
+                  <span class="badge border fw-normal js-colour-slot-badge {% if slot.source == 'custom' %}text-bg-success-subtle text-success border-success-subtle{% elif slot.source == 'disk' %}text-bg-light text-dark{% else %}text-bg-light text-muted{% endif %}" style="font-size: 0.68rem;">
+                    {% if slot.source == 'custom' %}Saved{% elif slot.source == 'disk' %}Existing{% else %}Fallback{% endif %}
+                  </span>
+                </div>
+
+                <div class="mb-2 js-colour-slot-preview-wrap">
+                  {% if slot.saved_url %}
+                  <img src="{{ slot.saved_url }}"
+                       data-orig-src="{{ slot.saved_url }}"
+                       alt="{{ section.label }} {{ slot.title }}"
+                       class="rounded border d-block js-colour-slot-preview"
+                       style="max-height: 120px; width: auto; max-width: 100%; object-fit: contain; background: #f3efe9;" />
+                  {% else %}
+                  <img src=""
+                       data-orig-src=""
+                       alt="{{ section.label }} {{ slot.title }}"
+                       class="rounded border d-none js-colour-slot-preview"
+                       style="max-height: 120px; width: auto; max-width: 100%; object-fit: contain; background: #f3efe9;" />
+                  <div class="border rounded p-2 text-muted small bg-white js-colour-slot-empty" style="font-size: 0.72rem;">
+                    No colour-specific image uploaded.<br />Uses product fallback.
+                  </div>
+                  {% endif %}
+                </div>
+
+                <input type="file"
+                       id="file_{{ section.key }}_{{ slot.angle }}"
+                       name="{{ slot.file_input_name }}"
+                       accept="image/*"
+                       class="form-control form-control-sm js-colour-slot-file" />
+                <div class="form-text" style="font-size: 0.7rem;">
+                  {% if slot.saved_url %}Choose a file to replace (JPG/PNG/WEBP, max 5MB).{% else %}Upload JPG/PNG/WEBP (max 5MB).{% endif %}
+                </div>
+
+                {% if slot.saved_url %}
+                <div class="form-check mt-2">
+                  <input type="checkbox"
+                         class="form-check-input js-colour-slot-remove"
+                         id="rm_{{ section.key }}_{{ slot.angle }}"
+                         name="{{ slot.remove_input_name }}"
+                         value="1" />
+                  <label class="form-check-label small text-danger" for="rm_{{ section.key }}_{{ slot.angle }}" style="font-size: 0.75rem;">
+                    Remove image
+                  </label>
+                </div>
+                {% endif %}
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <div id="colourImagesEmptyNote" class="alert alert-light border py-2 px-3 small mt-2 mb-0 {% if colour_image_sections %}d-none{% endif %}">
+          Enter at least one colour in <strong>Available Colours</strong> above to manage colour-specific Front, Side, and Back images.
+        </div>
+      </div>
+
+      <!-- Required Per-Variant Finished Abaya Stock (Colour × Gulf Size) -->
+      <div class="col-12">
+        <hr class="my-1" />
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+          <div>
+            <h2 class="h6 fw-bold mb-0">Variant Stock &amp; Low-Stock Alerts by Colour &amp; Gulf Size *</h2>
+            <p class="small text-muted mb-0">Variant rows stay automatically synchronized with Colours &amp; Gulf Sizes above while preserving existing quantities. Each variant tracks its own low-stock alert threshold (default <strong>5</strong> pcs; set <strong>0</strong> to disable alerts for a specific variant).</p>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-sm luna-btn-explore" id="btnAddVariantRow">+ Add Variant Row</button>
+          </div>
+        </div>
+        <div id="variantRemovedWarning" class="alert alert-warning py-2 px-3 small mb-2 d-none d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div id="variantRemovedWarningText"></div>
+          <button type="button" class="btn btn-sm btn-outline-dark" id="btnRestoreRemovedVariants">Restore Removed Variant(s)</button>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle small mb-0" id="variantStockTable">
+            <thead>
+              <tr class="text-muted">
+                <th>Colour</th>
+                <th>Gulf Size (50–62)</th>
+                <th style="width: 150px;">Stock Qty (pcs)</th>
+                <th style="width: 170px;">Low-Stock Alert ≤</th>
+                <th class="text-end" style="width: 90px;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="variantStockBody"></tbody>
+          </table>
+        </div>
+        <div id="variantEmptyNote" class="alert alert-warning py-2 px-3 small mt-2 mb-0 d-none">Enter at least one Colour and Gulf Size above, or click <strong>+ Add Variant Row</strong> to configure variant stock quantities.</div>
+        <div class="text-danger small mt-1">{{ form.variant_stock_json.errors }}</div>
+      </div>
+
+      <!-- Product-Level Ready-to-Wear Options -->
+      <div class="col-12">
+        <hr class="my-1" />
+        <h2 class="h6 fw-bold mb-2">Ready-to-Wear Options</h2>
+        <div class="d-flex flex-wrap gap-4">
+          <div class="form-check">
+            {{ form.allow_standard_sizes }}
+            <label class="form-check-label small fw-semibold" for="{{ form.allow_standard_sizes.id_for_label }}">{{ form.allow_standard_sizes.label }}</label>
+          </div>
+          <div class="form-check">
+            {{ form.allow_shila }}
+            <label class="form-check-label small fw-semibold" for="{{ form.allow_shila.id_for_label }}">{{ form.allow_shila.label }}</label>
+          </div>
+          <div class="form-check">
+            {{ form.allow_buttons }}
+            <label class="form-check-label small fw-semibold" for="{{ form.allow_buttons.id_for_label }}">{{ form.allow_buttons.label }}</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 d-flex flex-wrap gap-4 pt-2 border-top align-items-start">
+        <div class="form-check">
+          {{ form.is_published }}
+          <label class="form-check-label small fw-semibold" for="{{ form.is_published.id_for_label }}">{{ form.is_published.label }}</label>
+          <div class="form-text" style="font-size: 0.72rem;">Published abayas remain visible on the storefront even at 0 stock (labelled SOLD OUT). Uncheck only to hide this abaya.</div>
+        </div>
+        <div class="form-check">
+          {{ form.is_best_seller }}
+          <label class="form-check-label small fw-semibold" for="{{ form.is_best_seller.id_for_label }}">{{ form.is_best_seller.label }}</label>
+        </div>
+        <div class="form-check">
+          {{ form.is_new_arrival }}
+          <label class="form-check-label small fw-semibold" for="{{ form.is_new_arrival.id_for_label }}">{{ form.is_new_arrival.label }}</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2 mt-4 pt-3 border-top">
+      <button type="submit" id="productFormSubmitBtn" class="btn luna-btn-plum px-4">{% if mode == 'edit' %}Save Changes{% else %}Create Abaya{% endif %}</button>
+      <a href="{% url 'atelier_admin:inventory' %}" class="btn luna-btn-explore">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<script>
+(function () {
+  var DEFAULT_THRESHOLD = 5;
+  var hiddenInput = document.getElementById("id_variant_stock_json");
+  var tbody = document.getElementById("variantStockBody");
+  var emptyNote = document.getElementById("variantEmptyNote");
+  var removedWarning = document.getElementById("variantRemovedWarning");
+  var removedWarningText = document.getElementById("variantRemovedWarningText");
+  var btnRestoreRemoved = document.getElementById("btnRestoreRemovedVariants");
+  var totalStockInput = document.getElementById("id_stock_quantity");
+  var totalStockDisplay = document.getElementById("computedTotalVariantStock");
+  var coloursInput = document.getElementById("id_colours_csv");
+  var sizesInput = document.getElementById("id_sizes_csv");
+  var btnAdd = document.getElementById("btnAddVariantRow");
+  var form = document.getElementById("lunaProductForm");
+
+  // Cache keyed by "colour::size" (lowercase) so temporarily editing CSV never loses entered stock or thresholds.
+  var variantCache = {};
+  var removedStockedVariants = [];
+
+  function normalizeColour(colour) {
+    return String(colour || "").trim().replace(/\s+/g, " ");
+  }
+
+  function normalizeSize(size) {
+    return String(size || "").trim().replace(/^(?:gulf|size)\s+/i, "").replace(/\s+/g, " ");
+  }
+
+  function variantKey(colour, size) {
+    return normalizeColour(colour).toLowerCase() + "::" + normalizeSize(size).toLowerCase();
+  }
+
+  function parseThreshold(rawValue) {
+    var trimmed = String(rawValue == null ? "" : rawValue).trim();
+    if (trimmed === "") return DEFAULT_THRESHOLD;
+    var parsed = parseInt(trimmed, 10);
+    if (isNaN(parsed)) return DEFAULT_THRESHOLD;
+    return Math.max(0, parsed);
+  }
+
+  function parseQuantity(rawValue) {
+    var trimmed = String(rawValue == null ? "" : rawValue).trim();
+    if (trimmed === "") return 0;
+    var parsed = parseInt(trimmed, 10);
+    if (isNaN(parsed)) return 0;
+    return Math.max(0, parsed);
+  }
+
+  function parseCsvList(rawValue, isSizeList) {
+    var seen = {};
+    var items = [];
+    String(rawValue || "").split(",").forEach(function (part) {
+      var clean = isSizeList ? normalizeSize(part) : normalizeColour(part);
+      if (!clean) return;
+      var lower = clean.toLowerCase();
+      if (!seen[lower]) {
+        seen[lower] = true;
+        items.push(clean);
+      }
+    });
+    return items;
+  }
+
+  function captureDomToCache() {
+    tbody.querySelectorAll("tr").forEach(function (tr) {
+      var col = (tr.querySelector(".js-v-colour").value || "").trim();
+      var sz = (tr.querySelector(".js-v-size").value || "").trim();
+      if (!col || !sz) return;
+      var key = variantKey(col, sz);
+      variantCache[key] = {
+        colour: col,
+        size: sz,
+        stock_quantity: parseQuantity(tr.querySelector(".js-v-qty").value),
+        low_stock_threshold: parseThreshold(tr.querySelector(".js-v-thr").value)
+      };
+    });
+  }
+
+  function renderRemovedWarning() {
+    if (!removedWarning || !removedWarningText) return;
+    if (!removedStockedVariants.length) {
+      removedWarning.classList.add("d-none");
+      removedWarningText.textContent = "";
+      return;
+    }
+    var summary = removedStockedVariants.map(function (v) {
+      return v.colour + " / Size " + v.size + " (" + v.stock_quantity + " pcs)";
+    }).join(", ");
+    removedWarningText.textContent =
+      "Notice: Removing stocked variant(s) before saving will discard their remaining stock: " + summary + ".";
+    removedWarning.classList.remove("d-none");
+  }
+
+  function syncVariantJson() {
+    var rows = [];
+    var seen = {};
+    var sum = 0;
+    tbody.querySelectorAll("tr").forEach(function (tr) {
+      var col = (tr.querySelector(".js-v-colour").value || "").trim();
+      var sz = (tr.querySelector(".js-v-size").value || "").trim();
+      var qty = parseQuantity(tr.querySelector(".js-v-qty").value);
+      var thr = parseThreshold(tr.querySelector(".js-v-thr").value);
+      if (col && sz) {
+        var key = variantKey(col, sz);
+        variantCache[key] = { colour: col, size: sz, stock_quantity: qty, low_stock_threshold: thr };
+        if (!seen[key]) {
+          seen[key] = true;
+          rows.push({ colour: col, size: sz, stock_quantity: qty, low_stock_threshold: thr });
+          sum += qty;
+        }
+      }
+    });
+    hiddenInput.value = JSON.stringify(rows);
+    if (emptyNote) {
+      emptyNote.classList.toggle("d-none", rows.length > 0);
+    }
+    if (totalStockInput) {
+      totalStockInput.value = String(sum);
+    }
+    if (totalStockDisplay) {
+      var span = totalStockDisplay.querySelector("span");
+      if (span) span.textContent = sum + " pcs";
+    }
+  }
+
+  function createRowElement(entry) {
+    var tr = document.createElement("tr");
+    tr.innerHTML =
+      '<td><input type="text" class="form-control form-control-sm js-v-colour" placeholder="e.g. Black" /></td>' +
+      '<td><input type="text" class="form-control form-control-sm js-v-size" placeholder="e.g. 54" /></td>' +
+      '<td><input type="number" min="0" max="10000" class="form-control form-control-sm js-v-qty" /></td>' +
+      '<td><input type="number" min="0" max="500" class="form-control form-control-sm js-v-thr" /></td>' +
+      '<td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger js-v-remove">Remove</button></td>';
+    tr.querySelector(".js-v-colour").value = (entry && entry.colour) || "";
+    tr.querySelector(".js-v-size").value = (entry && entry.size) || "";
+    tr.querySelector(".js-v-qty").value = String(parseQuantity(entry && entry.stock_quantity));
+    tr.querySelector(".js-v-thr").value = String(
+      entry && entry.low_stock_threshold !== undefined && entry.low_stock_threshold !== null
+        ? parseThreshold(entry.low_stock_threshold)
+        : DEFAULT_THRESHOLD
+    );
+    tr.querySelectorAll("input").forEach(function (inp) {
+      inp.addEventListener("input", syncVariantJson);
+    });
+    tr.querySelector(".js-v-remove").addEventListener("click", function () {
+      var col = (tr.querySelector(".js-v-colour").value || "").trim();
+      var sz = (tr.querySelector(".js-v-size").value || "").trim();
+      var qty = parseQuantity(tr.querySelector(".js-v-qty").value);
+      var thr = parseThreshold(tr.querySelector(".js-v-thr").value);
+      if (col && sz && qty > 0) {
+        var key = variantKey(col, sz);
+        variantCache[key] = { colour: col, size: sz, stock_quantity: qty, low_stock_threshold: thr };
+        if (!removedStockedVariants.some(function (v) { return variantKey(v.colour, v.size) === key; })) {
+          removedStockedVariants.push({ colour: col, size: sz, stock_quantity: qty, low_stock_threshold: thr });
+          renderRemovedWarning();
+        }
+      }
+      tr.remove();
+      syncVariantJson();
+    });
+    return tr;
+  }
+
+  function addRow(entry, skipSync) {
+    tbody.appendChild(createRowElement(entry));
+    if (!skipSync) syncVariantJson();
+  }
+
+  function syncVariantsFromCsv(preserveExtraRows) {
+    captureDomToCache();
+    var cols = parseCsvList(coloursInput ? coloursInput.value : "", false);
+    var sizes = parseCsvList(sizesInput ? sizesInput.value : "", true);
+    var targetKeys = {};
+    var orderedEntries = [];
+
+    if (cols.length && sizes.length) {
+      cols.forEach(function (c) {
+        sizes.forEach(function (s) {
+          var key = variantKey(c, s);
+          if (targetKeys[key]) return;
+          targetKeys[key] = true;
+          var cached = variantCache[key];
+          orderedEntries.push({
+            colour: c,
+            size: s,
+            stock_quantity: cached ? cached.stock_quantity : 0,
+            low_stock_threshold: cached ? cached.low_stock_threshold : DEFAULT_THRESHOLD
+          });
+        });
+      });
+    }
+
+    var droppedStocked = [];
+    tbody.querySelectorAll("tr").forEach(function (tr) {
+      var col = (tr.querySelector(".js-v-colour").value || "").trim();
+      var sz = (tr.querySelector(".js-v-size").value || "").trim();
+      if (!col || !sz) return;
+      var key = variantKey(col, sz);
+      if (!targetKeys[key]) {
+        var qty = parseQuantity(tr.querySelector(".js-v-qty").value);
+        var thr = parseThreshold(tr.querySelector(".js-v-thr").value);
+        variantCache[key] = { colour: col, size: sz, stock_quantity: qty, low_stock_threshold: thr };
+        if (preserveExtraRows) {
+          targetKeys[key] = true;
+          orderedEntries.push({ colour: col, size: sz, stock_quantity: qty, low_stock_threshold: thr });
+        } else if (qty > 0) {
+          droppedStocked.push({ colour: col, size: sz, stock_quantity: qty, low_stock_threshold: thr });
+        }
+      }
+    });
+
+    // Keep any blank manual rows so user typing isn't interrupted.
+    var blankRows = [];
+    tbody.querySelectorAll("tr").forEach(function (tr) {
+      var col = (tr.querySelector(".js-v-colour").value || "").trim();
+      var sz = (tr.querySelector(".js-v-size").value || "").trim();
+      if (!col || !sz) {
+        blankRows.push({
+          colour: col,
+          size: sz,
+          stock_quantity: parseQuantity(tr.querySelector(".js-v-qty").value),
+          low_stock_threshold: parseThreshold(tr.querySelector(".js-v-thr").value)
+        });
+      }
+    });
+
+    // Merge dropped stocked warnings with any still-missing cached stocked removals
+    var nextWarnings = [];
+    var seenWarn = {};
+    removedStockedVariants.concat(droppedStocked).forEach(function (item) {
+      var k = variantKey(item.colour, item.size);
+      if (!targetKeys[k] && item.stock_quantity > 0 && !seenWarn[k]) {
+        seenWarn[k] = true;
+        nextWarnings.push(item);
+      }
+    });
+    removedStockedVariants = nextWarnings;
+    renderRemovedWarning();
+
+    tbody.innerHTML = "";
+    orderedEntries.forEach(function (entry) { addRow(entry, true); });
+    blankRows.forEach(function (entry) { addRow(entry, true); });
+    syncVariantJson();
+  }
+
+  if (btnAdd) {
+    btnAdd.addEventListener("click", function () {
+      addRow({ colour: "", size: "", stock_quantity: 0, low_stock_threshold: DEFAULT_THRESHOLD });
+    });
+  }
+
+  if (btnRestoreRemoved) {
+    btnRestoreRemoved.addEventListener("click", function () {
+      if (!removedStockedVariants.length) return;
+      var cols = parseCsvList(coloursInput ? coloursInput.value : "", false);
+      var sizes = parseCsvList(sizesInput ? sizesInput.value : "", true);
+      var colSeen = {};
+      var sizeSeen = {};
+      cols.forEach(function (c) { colSeen[c.toLowerCase()] = true; });
+      sizes.forEach(function (s) { sizeSeen[s.toLowerCase()] = true; });
+      removedStockedVariants.forEach(function (v) {
+        if (v.colour && !colSeen[v.colour.toLowerCase()]) {
+          colSeen[v.colour.toLowerCase()] = true;
+          cols.push(v.colour);
+        }
+        if (v.size && !sizeSeen[v.size.toLowerCase()]) {
+          sizeSeen[v.size.toLowerCase()] = true;
+          sizes.push(v.size);
+        }
+      });
+      if (coloursInput) coloursInput.value = cols.join(", ");
+      if (sizesInput) sizesInput.value = sizes.join(", ");
+      removedStockedVariants = [];
+      renderRemovedWarning();
+      syncVariantsFromCsv(false);
+    });
+  }
+
+  ["input", "change", "blur"].forEach(function (evtName) {
+    if (coloursInput) coloursInput.addEventListener(evtName, function () { syncVariantsFromCsv(false); });
+    if (sizesInput) sizesInput.addEventListener(evtName, function () { syncVariantsFromCsv(false); });
+  });
+
+  if (form) {
+    var submitBtn = document.getElementById("productFormSubmitBtn");
+    form.addEventListener("submit", function () {
+      syncVariantJson();
+      if (submitBtn) submitBtn.disabled = true;
+    });
+  }
+
+  // Initial load: seed table from saved variant_stock_json, then reconcile missing Colour × Size pairs without discarding saved variants.
+  try {
+    var initial = JSON.parse(hiddenInput.value || "[]");
+    if (Array.isArray(initial)) {
+      var initSeen = {};
+      initial.forEach(function (item) {
+        var col = normalizeColour(item && item.colour);
+        var sz = normalizeSize(item && item.size);
+        if (!col || !sz) return;
+        var key = variantKey(col, sz);
+        if (initSeen[key]) return;
+        initSeen[key] = true;
+        var cleanEntry = {
+          colour: col,
+          size: sz,
+          stock_quantity: parseQuantity(item.stock_quantity),
+          low_stock_threshold: parseThreshold(item.low_stock_threshold)
+        };
+        variantCache[key] = cleanEntry;
+        addRow(cleanEntry, true);
+      });
+    }
+  } catch (_err) {
+    // ignore malformed initial JSON
+  }
+  syncVariantsFromCsv(true);
+
+  // =========================================================================
+  // Colour-Specific Images: Live file preview, Remove toggle & CSV sync
+  // =========================================================================
+  var colourImgContainer = document.getElementById("colourSpecificImagesContainer");
+  var colourImgEmptyNote = document.getElementById("colourImagesEmptyNote");
+
+  function canonicalColourKey(label) {
+    return String(label || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function wireColourSlotEvents(scopeEl) {
+    if (!scopeEl) return;
+    scopeEl.querySelectorAll(".js-colour-slot-file").forEach(function (fileInput) {
+      if (fileInput.dataset.wired === "1") return;
+      fileInput.dataset.wired = "1";
+      fileInput.addEventListener("change", function () {
+        var slot = fileInput.closest(".js-colour-img-slot");
+        if (!slot) return;
+        var preview = slot.querySelector(".js-colour-slot-preview");
+        var emptyBox = slot.querySelector(".js-colour-slot-empty");
+        var removeCb = slot.querySelector(".js-colour-slot-remove");
+        var badge = slot.querySelector(".js-colour-slot-badge");
+        var file = fileInput.files && fileInput.files[0];
+
+        if (file) {
+          if (removeCb) removeCb.checked = false;
+          if (preview) {
+            preview.src = URL.createObjectURL(file);
+            preview.classList.remove("d-none");
+            preview.style.opacity = "1";
+          }
+          if (emptyBox) emptyBox.classList.add("d-none");
+          if (badge) {
+            badge.textContent = "New Upload";
+            badge.className = "badge border fw-normal js-colour-slot-badge text-bg-primary-subtle text-primary border-primary-subtle";
+          }
+        } else {
+          var origSrc = preview ? preview.getAttribute("data-orig-src") || "" : "";
+          if (preview) {
+            preview.src = origSrc;
+            preview.classList.toggle("d-none", !origSrc);
+            preview.style.opacity = "1";
+          }
+          if (emptyBox) emptyBox.classList.toggle("d-none", Boolean(origSrc));
+          if (badge) {
+            badge.textContent = origSrc ? "Saved" : "Fallback";
+            badge.className = "badge border fw-normal js-colour-slot-badge text-bg-light text-muted";
+          }
+        }
+      });
+    });
+
+    scopeEl.querySelectorAll(".js-colour-slot-remove").forEach(function (removeCb) {
+      if (removeCb.dataset.wired === "1") return;
+      removeCb.dataset.wired = "1";
+      removeCb.addEventListener("change", function () {
+        var slot = removeCb.closest(".js-colour-img-slot");
+        if (!slot) return;
+        var preview = slot.querySelector(".js-colour-slot-preview");
+        var badge = slot.querySelector(".js-colour-slot-badge");
+        var fileInput = slot.querySelector(".js-colour-slot-file");
+        if (removeCb.checked) {
+          if (fileInput) fileInput.value = "";
+          if (preview) {
+            var origSrc = preview.getAttribute("data-orig-src") || "";
+            if (origSrc) preview.src = origSrc;
+            preview.style.opacity = "0.35";
+          }
+          if (badge) {
+            badge.textContent = "Will Remove";
+            badge.className = "badge border fw-normal js-colour-slot-badge text-bg-danger-subtle text-danger border-danger-subtle";
+          }
+        } else {
+          if (preview) preview.style.opacity = "1";
+          if (badge) {
+            badge.textContent = "Saved";
+            badge.className = "badge border fw-normal js-colour-slot-badge text-bg-light text-dark";
+          }
+        }
+      });
+    });
+  }
+
+  function createDynamicColourSection(label, key) {
+    var wrapper = document.createElement("div");
+    wrapper.className = "border rounded-3 p-3 bg-light bg-opacity-50 js-colour-img-section";
+    wrapper.setAttribute("data-colour-key", key);
+    wrapper.setAttribute("data-colour-label", label);
+    var angles = [
+      { id: "front", title: "Front Image" },
+      { id: "side", title: "Side Image" },
+      { id: "back", title: "Back Image" }
+    ];
+    var slotsHtml = angles.map(function (ang) {
+      return (
+        '<div class="col-12 col-md-4 js-colour-img-slot" data-angle="' + ang.id + '">' +
+        '<div class="d-flex align-items-center justify-content-between gap-1 mb-1">' +
+        '<label class="form-label small fw-semibold mb-0" for="file_' + escapeHtml(key) + '_' + ang.id + '">' + ang.title + '</label>' +
+        '<span class="badge border fw-normal js-colour-slot-badge text-bg-light text-muted" style="font-size: 0.68rem;">Fallback</span>' +
+        '</div>' +
+        '<div class="mb-2 js-colour-slot-preview-wrap">' +
+        '<img src="" data-orig-src="" alt="' + escapeHtml(label) + ' ' + ang.title + '" class="rounded border d-none js-colour-slot-preview" style="max-height: 120px; width: auto; max-width: 100%; object-fit: contain; background: #f3efe9;" />' +
+        '<div class="border rounded p-2 text-muted small bg-white js-colour-slot-empty" style="font-size: 0.72rem;">No colour-specific image uploaded.<br />Uses product fallback.</div>' +
+        '</div>' +
+        '<input type="file" id="file_' + escapeHtml(key) + '_' + ang.id + '" name="colour_img_file__' + escapeHtml(key) + '__' + ang.id + '" accept="image/*" class="form-control form-control-sm js-colour-slot-file" />' +
+        '<div class="form-text" style="font-size: 0.7rem;">Upload JPG/PNG/WEBP (max 5MB).</div>' +
+        '</div>'
+      );
+    }).join("");
+
+    wrapper.innerHTML =
+      '<div class="d-flex align-items-center justify-content-between gap-2 mb-2 pb-2 border-bottom">' +
+      '<div class="d-flex align-items-center gap-2">' +
+      '<span class="rounded-circle border d-inline-block flex-shrink-0" style="width: 16px; height: 16px; background-color: #502636;" aria-hidden="true"></span>' +
+      '<span class="fw-bold small">' + escapeHtml(label) + '</span>' +
+      '</div>' +
+      '<span class="badge text-bg-light border text-muted fw-normal">Front · Side · Back</span>' +
+      '</div>' +
+      '<div class="row g-3">' + slotsHtml + '</div>';
+    wireColourSlotEvents(wrapper);
+    return wrapper;
+  }
+
+  function syncColourImageSectionsFromCsv() {
+    if (!colourImgContainer || !coloursInput) return;
+    var cols = parseCsvList(coloursInput.value || "", false);
+    var activeKeys = {};
+    cols.forEach(function (label) {
+      var key = canonicalColourKey(label);
+      if (!key) return;
+      activeKeys[key] = label;
+      var existing = colourImgContainer.querySelector('.js-colour-img-section[data-colour-key="' + key + '"]');
+      if (existing) {
+        existing.classList.remove("d-none");
+      } else {
+        colourImgContainer.appendChild(createDynamicColourSection(label, key));
+      }
+    });
+    colourImgContainer.querySelectorAll(".js-colour-img-section").forEach(function (sec) {
+      var k = sec.getAttribute("data-colour-key") || "";
+      if (!activeKeys[k]) {
+        sec.classList.add("d-none");
+      }
+    });
+    if (colourImgEmptyNote) {
+      colourImgEmptyNote.classList.toggle("d-none", Object.keys(activeKeys).length > 0);
+    }
+  }
+
+  if (colourImgContainer) {
+    wireColourSlotEvents(colourImgContainer);
+    if (coloursInput) {
+      ["input", "change", "blur"].forEach(function (evtName) {
+        coloursInput.addEventListener(evtName, syncColourImageSectionsFromCsv);
+      });
+    }
+  }
+})();
+</script>
+{% endblock %}

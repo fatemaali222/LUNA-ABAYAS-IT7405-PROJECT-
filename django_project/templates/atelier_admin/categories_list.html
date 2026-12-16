@@ -1,0 +1,110 @@
+{% extends "atelier_admin/admin_base.html" %}
+
+{% block title %}Categories — LUNA Atelier Admin{% endblock %}
+{% block page_heading %}Categories Management{% endblock %}
+
+{% block content %}
+{% if catalogue_audit and catalogue_audit.flagged_count > 0 %}
+<div class="luna-admin-card p-3 mb-4 border-warning small d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <div>
+    <strong style="color: var(--luna-admin-plum);">Catalogue Review Notice:</strong>
+    {{ catalogue_audit.flagged_count }} existing abaya{{ catalogue_audit.flagged_count|pluralize }} currently need{{ catalogue_audit.flagged_count|pluralize:"s," }} category or collection assignment review.
+  </div>
+  <a href="{% url 'atelier_admin:inventory' %}?tab=finished&amp;review=1" class="btn btn-sm luna-btn-explore">Review Flagged Abayas</a>
+</div>
+{% endif %}
+
+<div class="luna-admin-card p-3 p-md-4 mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-12 col-md-6">
+      <label class="form-label small fw-semibold mb-1">Search Categories</label>
+      <input type="search" name="q" value="{{ search }}" class="form-control form-control-sm" placeholder="Category name, slug, or description..." />
+    </div>
+    <div class="col-6 col-md-4">
+      <label class="form-label small fw-semibold mb-1">Status</label>
+      <select name="status" class="form-select form-select-sm">
+        <option value="all" {% if selected_status == 'all' %}selected{% endif %}>All Statuses</option>
+        <option value="active" {% if selected_status == 'active' %}selected{% endif %}>Active Only</option>
+        <option value="inactive" {% if selected_status == 'inactive' %}selected{% endif %}>Inactive Only</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-sm luna-btn-plum flex-fill">Apply</button>
+      <a href="{% url 'atelier_admin:categories' %}" class="btn btn-sm btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="luna-admin-card p-3 p-md-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <p class="small text-muted mb-0">
+      Every published abaya requires a valid category. Duplicate category names/slugs are blocked automatically, and categories with assigned products are safely deactivated instead of hard-deleted.
+    </p>
+    <a href="{% url 'atelier_admin:category_create' %}" class="btn btn-sm luna-btn-plum">+ New Category</a>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle small mb-0">
+      <thead>
+        <tr class="text-muted">
+          <th>Category</th>
+          <th>Slug</th>
+          <th>Abayas</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cat in categories %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              {% if cat.image %}
+              <img src="{{ cat.image }}" alt="{{ cat.name.en }}" class="luna-thumb-sm" />
+              {% endif %}
+              <div>
+                <div class="fw-bold">
+                  <a href="{% url 'atelier_admin:category_detail' cat.slug %}" class="text-decoration-none text-dark">{{ cat.name.en }}</a>
+                </div>
+                {% if cat.description.en %}<div class="text-muted">{{ cat.description.en|truncatechars:80 }}</div>{% endif %}
+              </div>
+            </div>
+          </td>
+          <td><code>{{ cat.slug }}</code></td>
+          <td class="tabular-nums fw-semibold">
+            <a href="{% url 'atelier_admin:category_detail' cat.slug %}" class="text-decoration-none">{{ cat.product_count }}</a>
+          </td>
+          <td>
+            {% if cat.is_active %}
+            <span class="badge text-bg-success">Active</span>
+            {% else %}
+            <span class="badge text-bg-secondary">Inactive</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
+              <a href="{% url 'atelier_admin:category_detail' cat.slug %}" class="btn btn-sm luna-btn-plum">Manage Abayas</a>
+              <a href="{% url 'atelier_admin:category_edit' cat.slug %}" class="btn btn-sm luna-btn-explore">Edit</a>
+              <form method="post" action="{% url 'atelier_admin:category_toggle' cat.slug %}" class="m-0">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-secondary">
+                  {% if cat.is_active %}Deactivate{% else %}Activate{% endif %}
+                </button>
+              </form>
+              <form method="post" action="{% url 'atelier_admin:category_delete' cat.slug %}" class="m-0" onsubmit="return confirm('Delete {{ cat.name.en|escapejs }}? If abayas belong to it, it will be safely deactivated instead.');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" class="text-center text-muted py-4">No categories match your filter criteria.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends "atelier_admin/admin_base.html" %}
+
+{% block title %}Orders — LUNA Atelier Admin{% endblock %}
+{% block page_heading %}Order Management{% endblock %}
+
+{% block content %}
+<div class="luna-admin-card p-3 p-md-4 mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-12 col-md-4">
+      <label class="form-label small fw-semibold mb-1">Search Orders</label>
+      <input type="search" name="q" value="{{ search }}" class="form-control form-control-sm" placeholder="Order number, customer name, phone, or abaya..." />
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label small fw-semibold mb-1">Order Status</label>
+      <select name="status" class="form-select form-select-sm">
+        <option value="">All Statuses</option>
+        {% for st in allowed_statuses %}
+        <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label small fw-semibold mb-1">Order Type</label>
+      <select name="type" class="form-select form-select-sm">
+        <option value="" {% if not selected_type %}selected{% endif %}>All Orders</option>
+        <option value="rtw" {% if selected_type == 'rtw' %}selected{% endif %}>Ready-to-Wear</option>
+        <option value="bespoke" {% if selected_type == 'bespoke' %}selected{% endif %}>Custom Tailored</option>
+      </select>
+    </div>
+    <div class="col-12 col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-sm luna-btn-plum flex-fill">Filter</button>
+      <a href="{% url 'atelier_admin:orders' %}" class="btn btn-sm luna-btn-explore">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="luna-admin-card p-3 p-md-4">
+  <div class="small text-muted fw-semibold mb-3">{{ orders|length }} order{{ orders|length|pluralize }} matching criteria</div>
+  {% if orders %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle small mb-0 luna-admin-table">
+      <thead>
+        <tr>
+          <th>Order # &amp; Date (Bahrain)</th>
+          <th>Customer Snapshot</th>
+          <th>Items</th>
+          <th>Payment</th>
+          <th>Status</th>
+          <th class="text-end">Total</th>
+          <th class="text-end">Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+        <tr>
+          <td>
+            <div class="fw-bold text-plum tabular-nums">{{ order.order_number }}</div>
+            {% if order.created_at %}
+            <div class="text-muted" style="font-size: 0.76rem;">{{ order.created_at|date:"d M Y, h:i A" }}</div>
+            {% endif %}
+          </td>
+          <td>
+            <div class="fw-semibold">{{ order.customer_snapshot.full_name|default:"Guest" }}</div>
+            <div class="text-muted">{{ order.customer_snapshot.phone }}</div>
+          </td>
+          <td>
+            <div class="d-flex align-items-center gap-1 flex-wrap">
+              <span class="tabular-nums fw-semibold">{{ order.item_count }} item{{ order.item_count|pluralize }}</span>
+              {% for it in order.items|slice:":1" %}
+                {% if it.is_bespoke or it.customisation_specs.studioVersion %}
+                <span class="badge text-bg-dark">Custom Tailored</span>
+                {% endif %}
+              {% endfor %}
+            </div>
+            <div class="text-muted">
+              {% for it in order.items|slice:":2" %}{{ it.name_en }}{% if not forloop.last %}, {% endif %}{% endfor %}
+            </div>
+          </td>
+          <td>
+            <span class="text-uppercase">{{ order.payment_method|default:"cod" }}</span>
+            <div class="text-muted">{{ order.payment_status }}</div>
+          </td>
+          <td><span class="luna-cart-spec-badge">{{ order.admin_status|default:"Pending" }}</span></td>
+          <td class="text-end fw-bold tabular-nums">{{ order.total_bhd|floatformat:3 }} BHD</td>
+          <td class="text-end">
+            <a href="{% url 'atelier_admin:order_detail' order.order_number %}" class="btn btn-sm luna-btn-plum">Manage</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="small text-muted mb-0">No orders match your current filters.</p>
+  {% endif %}
+</div>
+{% endblock %}

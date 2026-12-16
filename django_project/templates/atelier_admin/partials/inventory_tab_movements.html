@@ -1,0 +1,150 @@
+<div class="luna-admin-card p-3 p-md-4 mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <input type="hidden" name="tab" value="movements" />
+    <div class="col-12 col-md-5">
+      <label class="form-label small fw-semibold mb-1">Search Purchases &amp; Movements</label>
+      <input type="search" name="hq" value="{{ mov_search }}" class="form-control form-control-sm" placeholder="Material, abaya, supplier, reason, notes, or administrator..." />
+    </div>
+    <div class="col-6 col-md-4">
+      <label class="form-label small fw-semibold mb-1">Inventory Scope</label>
+      <select name="scope" class="form-select form-select-sm">
+        <option value="all" {% if mov_scope == 'all' %}selected{% endif %}>All Inventory Types</option>
+        <option value="shila" {% if mov_scope == 'shila' %}selected{% endif %}>Shila Inventory Only</option>
+        <option value="finished" {% if mov_scope == 'finished' %}selected{% endif %}>Finished Abayas Only</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-sm luna-btn-plum flex-fill">Apply Filter</button>
+      <a href="{% url 'atelier_admin:inventory' %}?tab=movements" class="btn btn-sm btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+{% if mov_scope != 'finished' %}
+<div class="luna-admin-card p-3 p-md-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h2 class="h6 fw-bold mb-0">Stock Purchases &amp; Receipts History</h2>
+      <span class="small text-muted">Immutable purchase record for every Shila and material stock receipt. Previous purchases are always preserved.</span>
+    </div>
+    <span class="small text-muted fw-semibold">{{ material_purchases|length }} receipt{{ material_purchases|length|pluralize }}</span>
+  </div>
+
+  {% if material_purchases %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle small mb-0">
+      <thead>
+        <tr class="text-muted">
+          <th>Purchase Date</th>
+          <th>Material</th>
+          <th>Qty Received</th>
+          <th>Supplier</th>
+          <th>Unit Cost (BHD)</th>
+          <th>Total Cost (BHD)</th>
+          <th>Notes</th>
+          <th>Recorded By</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in material_purchases %}
+        <tr>
+          <td class="text-nowrap tabular-nums">
+            <div class="fw-semibold">{{ p.purchase_date }}</div>
+            <div class="text-muted" style="font-size: 0.76rem;">{{ p.created_at|date:"d M Y, h:i A" }}</div>
+          </td>
+          <td>
+            <div class="fw-bold">{{ p.material_name }}</div>
+            <span class="badge text-bg-light border text-dark">
+              {% if p.material_category == 'fabric' %}Fabric{% elif p.material_category == 'shila' %}Shila{% else %}Embellishment{% endif %}
+            </span>
+          </td>
+          <td class="fw-bold text-success tabular-nums text-nowrap">+{{ p.quantity_display }}</td>
+          <td>{{ p.supplier|default:"—" }}</td>
+          <td class="tabular-nums">
+            {% if p.unit_cost_bhd is not None %}{{ p.unit_cost_bhd|floatformat:3 }} BHD{% else %}—{% endif %}
+          </td>
+          <td class="fw-bold tabular-nums">
+            {% if p.total_cost_bhd is not None %}{{ p.total_cost_bhd|floatformat:3 }} BHD{% else %}—{% endif %}
+          </td>
+          <td class="text-muted" style="max-width: 220px;">{{ p.notes|default:"—" }}</td>
+          <td class="text-nowrap">{{ p.actor }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="small text-muted mb-0">No stock purchase receipts have been recorded yet.</p>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="luna-admin-card p-3 p-md-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h2 class="h6 fw-bold mb-0">Complete Stock Movements Audit Ledger</h2>
+      <span class="small text-muted">Every purchase receipt, manual increase, manual decrease, and finished-abaya movement is permanently logged with administrator and timestamp.</span>
+    </div>
+    <span class="small text-muted fw-semibold">
+      {% with total_cnt=unified_movements_total|default:unified_movements|length %}
+      {% if total_cnt > unified_movements|length %}Showing {{ unified_movements|length }} of {{ total_cnt }} movements{% else %}{{ total_cnt }} movement{{ total_cnt|pluralize }}{% endif %}
+      {% endwith %}
+    </span>
+  </div>
+
+  {% if unified_movements %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle small mb-0">
+      <thead>
+        <tr class="text-muted">
+          <th>Date &amp; Time</th>
+          <th>Inventory Type</th>
+          <th>Item / Material</th>
+          <th>Action</th>
+          <th>Change</th>
+          <th>Balance Shift</th>
+          <th>Reason &amp; Notes</th>
+          <th>Administrator</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for mov in unified_movements %}
+        <tr>
+          <td class="text-muted text-nowrap tabular-nums">{{ mov.created_at|date:"d M Y, h:i A" }}</td>
+          <td><span class="badge text-bg-light border text-dark">{{ mov.scope_label }}</span></td>
+          <td class="fw-semibold">{{ mov.item_name }}</td>
+          <td>
+            {% if mov.movement_type == 'purchase_receipt' %}
+            <span class="badge text-bg-success">Purchase Receipt</span>
+            {% elif mov.movement_type == 'finished_receipt' %}
+            <span class="badge text-bg-success">Incoming Stock</span>
+            {% elif mov.movement_type == 'manual_increase' %}
+            <span class="badge text-bg-primary">Manual Increase</span>
+            {% elif mov.movement_type == 'manual_decrease' %}
+            <span class="badge text-bg-danger">Manual Decrease</span>
+            {% elif mov.movement_type == 'order_deduction' %}
+            <span class="badge text-bg-secondary">Order Deduction</span>
+            {% elif mov.movement_type == 'order_restoration' %}
+            <span class="badge text-bg-info text-dark">Order Restored</span>
+            {% else %}
+            <span class="badge text-bg-secondary">Adjustment</span>
+            {% endif %}
+          </td>
+          <td class="fw-bold tabular-nums text-nowrap {% if mov.delta > 0 %}text-success{% elif mov.delta < 0 %}text-danger{% endif %}">
+            {{ mov.delta_display }}
+          </td>
+          <td class="text-muted tabular-nums text-nowrap">{{ mov.previous_display }} → <strong class="text-dark">{{ mov.new_display }}</strong></td>
+          <td>
+            <div>{{ mov.reason }}</div>
+            {% if mov.notes %}<div class="text-muted">{{ mov.notes }}</div>{% endif %}
+          </td>
+          <td class="text-nowrap">{{ mov.actor }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="small text-muted mb-0">No stock movements match your current filter.</p>
+  {% endif %}
+</div>

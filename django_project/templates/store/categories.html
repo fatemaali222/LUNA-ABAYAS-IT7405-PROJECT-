@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Abaya Categories — LUNA ABAYAS{% endblock %}
+
+{% block content %}
+<section class="container-xl pt-4 pb-5">
+  <form method="get" action="{% url 'catalog:categories' %}" id="categoriesFilterForm">
+    {% if new_arrivals_only %}<input type="hidden" name="new_arrival" value="1" />{% endif %}
+    {% if best_sellers_only %}<input type="hidden" name="best_seller" value="1" />{% endif %}
+    <div class="luna-cat-topbar pb-3 mb-4 border-bottom">
+      <div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-2 mb-3">
+        <div>
+          <nav aria-label="Breadcrumb" class="mb-1">
+            <ol class="breadcrumb small mb-0">
+              <li class="breadcrumb-item"><a href="{% url 'catalog:home' %}" class="text-decoration-none text-muted">Home</a></li>
+              <li class="breadcrumb-item active text-plum fw-semibold" aria-current="page">{{ catalog_heading|default:"Category" }}</li>
+            </ol>
+          </nav>
+          <h1 class="luna-cat-heading mb-0">{{ catalog_heading|default:"Abaya Category" }}</h1>
+        </div>
+        <p class="small text-muted mb-0 tabular-nums">Showing {{ total_count }} abayas</p>
+      </div>
+
+      <div class="row g-2 g-md-3 align-items-center">
+        <div class="col-12 col-md-5 col-lg-6">
+          <div class="input-group luna-search-input-group">
+            <input
+              type="search"
+              name="q"
+              value="{{ search_query }}"
+              class="form-control luna-search-field"
+              placeholder="Search by abaya name, collection, colour, fabric, or style..."
+            />
+            <button type="submit" class="btn luna-btn-plum">Search</button>
+          </div>
+        </div>
+        <div class="col-7 col-md-4 col-lg-4">
+          <select name="sort" class="form-select form-select-sm luna-sort-select" onchange="this.form.submit()">
+            <option value="recommended" {% if sort_by == 'recommended' %}selected{% endif %}>Recommended</option>
+            <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest arrivals</option>
+            <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+            <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+            <option value="best_selling" {% if sort_by == 'best_selling' %}selected{% endif %}>Best Selling</option>
+          </select>
+        </div>
+        <div class="col-5 col-md-3 col-lg-2 text-end">
+          <button
+            type="button"
+            id="djangoFilterToggleBtn"
+            class="btn luna-btn-explore w-100 py-1 px-3 small d-inline-flex align-items-center justify-content-center gap-2"
+            aria-expanded="false"
+            aria-controls="djangoDesktopFilterSidebar"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="21" x2="4" y2="14"></line>
+              <line x1="4" y1="10" x2="4" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12" y2="3"></line>
+              <line x1="20" y1="21" x2="20" y2="16"></line>
+              <line x1="20" y1="12" x2="20" y2="3"></line>
+              <line x1="1" y1="14" x2="7" y2="14"></line>
+              <line x1="9" y1="8" x2="15" y2="8"></line>
+              <line x1="17" y1="16" x2="23" y2="16"></line>
+            </svg>
+            <span id="djangoFilterToggleLabel">Filter</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    {% if active_filters %}
+    <div class="luna-active-filters-bar mb-3" aria-label="Active filters">
+      <span class="luna-active-filters-label">Active Filters:</span>
+      <div class="luna-active-filters-list">
+        {% for chip in active_filters %}
+        <span class="luna-active-filter-chip">
+          <span>{{ chip.label }}</span>
+          <a href="{{ chip.remove_url }}" class="luna-active-filter-remove" aria-label="Remove {{ chip.label }} filter" title="Remove {{ chip.label }}">×</a>
+        </span>
+        {% endfor %}
+        <a href="{% url 'catalog:categories' %}" class="luna-active-filters-clear">Clear All Filters</a>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Wide 4-Column Product Grid (Filters Hidden by Default) -->
+    <div class="luna-cat-layout">
+      <div class="luna-cat-main">
+        {% if products %}
+          <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 g-md-4">
+            {% for product in products %}
+              {% include "partials/product_card.html" with product=product %}
+            {% endfor %}
+          </div>
+          {% if has_more %}
+          <div class="text-center mt-4 pt-2">
+            <button type="submit" name="page" value="{{ next_page }}" class="btn luna-btn-explore px-5">Load More Abayas</button>
+          </div>
+          {% endif %}
+        {% else %}
+          <div class="text-center py-5">
+            <p class="h6 fw-semibold mb-2">No abayas match your selected filters</p>
+            <a href="{% url 'catalog:categories' %}" class="btn luna-btn-plum">Clear All Filters</a>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Collapsible Right-Side Filter Sidebar (Hidden by Default) -->
+      <aside id="djangoDesktopFilterSidebar" class="d-none luna-cat-sidebar" aria-label="Product filters">
+        <div class="luna-filter-panel">
+          <div class="d-flex align-items-center justify-content-between pb-2 mb-3 border-bottom">
+            <h2 class="h6 fw-bold mb-0">Filter</h2>
+            <div class="d-flex align-items-center gap-2">
+              <a href="{% url 'catalog:categories' %}" class="small text-plum text-decoration-none fw-semibold">Clear All</a>
+              <button type="button" id="djangoCloseFilterBtn" class="btn-close btn-close-sm" aria-label="Close filters"></button>
+            </div>
+          </div>
+
+          {% include "partials/shop_filter_groups.html" with id_prefix="d" %}
+
+          <button type="submit" class="btn luna-btn-plum w-100 mt-3">Apply Filters</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Mobile Filter Drawer (< 992px) -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="mobileFiltersOffcanvas" aria-labelledby="mobileFiltersLabel">
+      <div class="offcanvas-header border-bottom">
+        <h2 class="h6 fw-bold mb-0" id="mobileFiltersLabel">Filter Abayas</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+      </div>
+      <div class="offcanvas-body">
+        {% include "partials/shop_filter_groups.html" with id_prefix="m" %}
+      </div>
+      <div class="p-3 border-top d-flex gap-2">
+        <a href="{% url 'catalog:categories' %}" class="btn luna-btn-explore flex-fill">Clear All</a>
+        <button type="submit" class="btn luna-btn-plum flex-fill">Apply Filters</button>
+      </div>
+    </div>
+  </form>
+</section>
+
+<script>
+  (function () {
+    const form = document.getElementById("categoriesFilterForm");
+    const toggleBtn = document.getElementById("djangoFilterToggleBtn");
+    const toggleLabel = document.getElementById("djangoFilterToggleLabel");
+    const sidebar = document.getElementById("djangoDesktopFilterSidebar");
+    const closeBtn = document.getElementById("djangoCloseFilterBtn");
+    const mobileDrawer = document.getElementById("mobileFiltersOffcanvas");
+
+    function setDesktopOpen(open) {
+      if (!sidebar || !toggleBtn || !toggleLabel) return;
+      sidebar.classList.toggle("d-none", !open);
+      toggleBtn.setAttribute("aria-expanded", String(open));
+      toggleLabel.textContent = open ? "Hide Filter" : "Filter";
+    }
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener("click", function () {
+        if (window.innerWidth >= 992) {
+          const isHidden = sidebar && sidebar.classList.contains("d-none");
+          setDesktopOpen(Boolean(isHidden));
+        } else if (mobileDrawer && window.bootstrap) {
+          window.bootstrap.Offcanvas.getOrCreateInstance(mobileDrawer).show();
+        }
+      });
+    }
+
+    if (closeBtn) {
+      closeBtn.addEventListener("click", function () {
+        setDesktopOpen(false);
+      });
+    }
+
+    // Keep visual chip highlight synced with checkbox state for colour swatches
+    document.querySelectorAll(".js-django-colour-check").forEach(function (input) {
+      input.addEventListener("change", function () {
+        const chip = input.closest(".luna-color-filter-chip");
+        if (chip) chip.classList.toggle("is-active", input.checked);
+      });
+    });
+
+    // Keep +/- collapse indicator synced with Bootstrap collapse transitions
+    document.querySelectorAll(".luna-filter-group .collapse").forEach(function (el) {
+      el.addEventListener("show.bs.collapse", function () {
+        const btn = el.parentElement && el.parentElement.querySelector(".luna-filter-chevron");
+        if (btn) btn.textContent = "−";
+      });
+      el.addEventListener("hide.bs.collapse", function () {
+        const btn = el.parentElement && el.parentElement.querySelector(".luna-filter-chevron");
+        if (btn) btn.textContent = "+";
+      });
+    });
+
+    // Prevent inactive viewport's duplicate filter inputs from submitting conflicting values
+    if (form) {
+      form.addEventListener("submit", function () {
+        const isDesktop = window.innerWidth >= 992;
+        const inactiveContainer = isDesktop ? mobileDrawer : sidebar;
+        const activeContainer = isDesktop ? sidebar : mobileDrawer;
+        if (inactiveContainer) {
+          inactiveContainer.querySelectorAll("input, select").forEach(function (el) {
+            el.disabled = true;
+          });
+        }
+        if (activeContainer) {
+          activeContainer.querySelectorAll("input, select").forEach(function (el) {
+            el.disabled = false;
+          });
+        }
+      });
+    }
+  })();
+</script>
+{% endblock %}

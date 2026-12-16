@@ -1,0 +1,157 @@
+{% extends "atelier_admin/admin_base.html" %}
+
+{% block title %}Overview — LUNA Atelier Admin{% endblock %}
+{% block page_heading %}Atelier Operations Overview{% endblock %}
+
+{% block content %}
+<!-- KPI Row -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <div class="luna-admin-card p-3 h-100">
+      <div class="small text-muted mb-1">Active Revenue (Excl. Cancelled)</div>
+      <div class="luna-kpi-value">{{ analytics.active_revenue_bhd|floatformat:3 }} BHD</div>
+      <div class="small text-muted mt-1">{{ analytics.total_orders }} total order{{ analytics.total_orders|pluralize }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="luna-admin-card p-3 h-100">
+      <div class="small text-muted mb-1">Pending &amp; In-Progress Orders</div>
+      <div class="luna-kpi-value">{{ analytics.pending_orders_count }}</div>
+      <div class="small text-muted mt-1">Awaiting confirmation, processing, or dispatch</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="luna-admin-card p-3 h-100">
+      <div class="small text-muted mb-1">Inventory &amp; Stock Alerts</div>
+      <div class="luna-kpi-value">{{ analytics.active_products_count }}</div>
+      <div class="small mt-1">
+        <span class="badge text-bg-warning text-dark">{{ analytics.low_stock_count }} Low</span>
+        <span class="badge text-bg-danger ms-1">{{ analytics.out_of_stock_count }} Out</span>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="luna-admin-card p-3 h-100">
+      <div class="small text-muted mb-1">Registered Customers</div>
+      <div class="luna-kpi-value">{{ analytics.total_customers }}</div>
+      <div class="small text-muted mt-1">{{ analytics.active_collections_count }} active collection{{ analytics.active_collections_count|pluralize }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions & Order Status Breakdown -->
+<div class="row g-4 mb-4">
+  <div class="col-12 col-lg-5">
+    <div class="luna-admin-card p-3 p-md-4 h-100">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 class="h6 fw-bold mb-0">Orders by Status (MongoDB Aggregation)</h2>
+        <a href="{% url 'atelier_admin:orders' %}" class="small text-plum fw-semibold text-decoration-none">Manage Orders →</a>
+      </div>
+      <div class="d-flex flex-column gap-2">
+        {% for row in analytics.status_breakdown %}
+        <div class="d-flex align-items-center justify-content-between border-bottom pb-2 small">
+          <span class="fw-semibold">{{ row.status }}</span>
+          <div class="tabular-nums">
+            <span class="badge text-bg-light border text-dark me-2">{{ row.count }}</span>
+            <span class="text-muted">{{ row.revenue_bhd|floatformat:3 }} BHD</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-7">
+    <div class="luna-admin-card p-3 p-md-4 h-100">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 class="h6 fw-bold mb-0">Low &amp; Out-of-Stock Inventory Alerts</h2>
+        <a href="{% url 'atelier_admin:product_create' %}" class="btn btn-sm luna-btn-plum">+ New Abaya</a>
+      </div>
+      {% if analytics.out_of_stock_products or analytics.low_stock_products %}
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0 small">
+          <thead>
+            <tr class="text-muted">
+              <th>Product</th>
+              <th>Stock</th>
+              <th class="text-end">Manage Variant Stock</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for prod in analytics.out_of_stock_products %}
+            <tr>
+              <td>
+                <a href="{% url 'atelier_admin:product_edit' prod.slug %}" class="fw-semibold text-dark text-decoration-none">{{ prod.name.en }}</a>
+                <span class="badge text-bg-danger ms-1">Out</span>
+              </td>
+              <td class="tabular-nums fw-bold text-danger">{{ prod.stock_quantity }}</td>
+              <td class="text-end">
+                <a href="{% url 'atelier_admin:product_edit' prod.slug %}" class="btn btn-sm luna-btn-plum">Edit</a>
+              </td>
+            </tr>
+            {% endfor %}
+            {% for prod in analytics.low_stock_products %}
+            <tr>
+              <td>
+                <a href="{% url 'atelier_admin:product_edit' prod.slug %}" class="fw-semibold text-dark text-decoration-none">{{ prod.name.en }}</a>
+                <span class="badge text-bg-warning text-dark ms-1">Low</span>
+              </td>
+              <td class="tabular-nums fw-bold text-warning-emphasis">{{ prod.stock_quantity }}</td>
+              <td class="text-end">
+                <a href="{% url 'atelier_admin:product_edit' prod.slug %}" class="btn btn-sm luna-btn-explore">Edit</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="small text-muted mb-0">All active abayas are comfortably stocked.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Recent Orders -->
+<div class="luna-admin-card p-3 p-md-4">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h2 class="h6 fw-bold mb-0">Recent Orders</h2>
+    <a href="{% url 'atelier_admin:orders' %}" class="small text-plum fw-semibold text-decoration-none">View All Orders →</a>
+  </div>
+  {% if analytics.recent_orders %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead>
+        <tr class="text-muted">
+          <th>Order #</th>
+          <th>Customer</th>
+          <th>Items</th>
+          <th>Status</th>
+          <th class="text-end">Total</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in analytics.recent_orders %}
+        <tr>
+          <td class="fw-bold text-plum tabular-nums">{{ order.order_number }}</td>
+          <td>
+            <div class="fw-semibold">{{ order.customer_snapshot.full_name|default:"Guest" }}</div>
+            <div class="text-muted">{{ order.customer_snapshot.phone }}</div>
+          </td>
+          <td class="tabular-nums">{{ order.item_count }} item{{ order.item_count|pluralize }}</td>
+          <td><span class="luna-cart-spec-badge">{{ order.admin_status|default:"Pending" }}</span></td>
+          <td class="text-end fw-bold tabular-nums">{{ order.total_bhd|floatformat:3 }} BHD</td>
+          <td class="text-end">
+            <a href="{% url 'atelier_admin:order_detail' order.order_number %}" class="btn btn-sm luna-btn-explore">Inspect</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="small text-muted mb-0">No orders have been placed yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

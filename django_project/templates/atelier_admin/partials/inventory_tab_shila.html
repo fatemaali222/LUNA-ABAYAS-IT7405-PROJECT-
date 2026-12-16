@@ -1,0 +1,181 @@
+<div class="luna-admin-card p-3 p-md-4 mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <input type="hidden" name="tab" value="shila" />
+    <div class="col-12 col-md-5">
+      <label class="form-label small fw-semibold mb-1">Search Shila Colours</label>
+      <input type="search" name="mq" value="{{ mat_search }}" class="form-control form-control-sm" placeholder="Shila colour or supplier..." />
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small fw-semibold mb-1">Stock Status</label>
+      <select name="mstatus" class="form-select form-select-sm">
+        <option value="all" {% if mat_status == 'all' %}selected{% endif %}>All Levels</option>
+        <option value="in_stock" {% if mat_status == 'in_stock' %}selected{% endif %}>In Stock</option>
+        <option value="low_stock" {% if mat_status == 'low_stock' %}selected{% endif %}>Low Stock</option>
+        <option value="out_of_stock" {% if mat_status == 'out_of_stock' %}selected{% endif %}>Sold Out (0 m)</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label small fw-semibold mb-1">Sort By</label>
+      <select name="msort" class="form-select form-select-sm">
+        <option value="name_asc" {% if mat_sort == 'name_asc' %}selected{% endif %}>Colour (A–Z)</option>
+        <option value="stock_asc" {% if mat_sort == 'stock_asc' %}selected{% endif %}>Lowest Stock First</option>
+        <option value="stock_desc" {% if mat_sort == 'stock_desc' %}selected{% endif %}>Highest Stock First</option>
+        <option value="updated_desc" {% if mat_sort == 'updated_desc' %}selected{% endif %}>Recently Updated</option>
+      </select>
+    </div>
+    <div class="col-12 col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-sm luna-btn-plum flex-fill">Apply</button>
+      <a href="{% url 'atelier_admin:inventory' %}?tab=shila" class="btn btn-sm btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="luna-admin-card p-3 p-md-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h2 class="h6 fw-bold mb-0">Shila Inventory</h2>
+      <span class="small text-muted">{{ shilas|length }} Shila colour{{ shilas|length|pluralize }} · Tracked independently in metres; confirmed orders deduct exact Shila length and restore on cancellation</span>
+    </div>
+    <a href="{% url 'atelier_admin:inventory' %}?tab=movements&amp;scope=shila" class="btn btn-sm luna-btn-explore">View Movement History</a>
+  </div>
+
+  {% if summary.shila_duplicate_shell_count %}
+  <div class="alert alert-warning small mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+      <strong>{{ summary.shila_duplicate_shell_count }} Legacy Duplicate Shila Record{{ summary.shila_duplicate_shell_count|pluralize }} Detected:</strong>
+      Active balances are consolidated cleanly per colour. Archive legacy duplicate shells while preserving all history.
+    </div>
+    <form method="post" action="{% url 'atelier_admin:reconcile_materials' %}" class="m-0">
+      {% csrf_token %}
+      <input type="hidden" name="next_tab" value="shila" />
+      <button type="submit" class="btn btn-sm luna-btn-plum text-nowrap">Archive Duplicates</button>
+    </form>
+  </div>
+  {% endif %}
+
+  {% if shila_conflicts %}
+  <div class="alert alert-warning small mb-3">
+    <div class="fw-bold mb-1">Admin Review Required: Conflicting Duplicate Shila Balances Detected</div>
+    <p class="mb-2">Verify the actual Shila stock using Adjust, then mark reviewed.</p>
+    <div class="d-flex flex-column gap-2">
+      {% for conf in shila_conflicts %}
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 bg-white rounded border p-2">
+        <div>
+          <strong>{{ conf.name }}</strong> (Current balance: {{ conf.quantity_display }})
+          {% if conf.reconciliation_conflict.reason %}<div class="text-muted">{{ conf.reconciliation_conflict.reason }}</div>{% endif %}
+        </div>
+        <form method="post" action="{% url 'atelier_admin:resolve_material_conflict' conf.material_key %}" class="m-0">
+          {% csrf_token %}
+          <input type="hidden" name="next_tab" value="shila" />
+          <button type="submit" class="btn btn-sm btn-outline-dark">Mark Reviewed</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if shilas %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle small mb-0">
+      <thead>
+        <tr class="text-muted">
+          <th>Shila Colour</th>
+          <th>Status</th>
+          <th>Current Stock</th>
+          <th>Low-Stock Threshold</th>
+          <th>Supplier &amp; Last Purchase</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for mat in shilas %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              {% if mat.shila_image %}
+              <img src="{{ mat.shila_image }}" alt="{{ mat.colour }} Shila" class="luna-admin-shila-thumb" />
+              {% else %}
+              <span class="luna-colour-dot" style="background-color: {{ mat.colour_hex }};" aria-hidden="true"></span>
+              {% endif %}
+              <div>
+                <div class="fw-bold d-flex align-items-center gap-1 flex-wrap">
+                  <span>{{ mat.name }}</span>
+                  {% if mat.is_visible_to_customers == False %}
+                  <span class="badge text-bg-secondary">Hidden</span>
+                  {% else %}
+                  <span class="badge text-bg-light border text-dark">Visible</span>
+                  {% endif %}
+                  {% if mat.needs_admin_review or mat.has_unmerged_conflict %}
+                  <span class="badge text-bg-warning text-dark">Needs Review</span>
+                  {% endif %}
+                </div>
+                <div class="text-muted" style="font-size: 0.78rem;">
+                  <span class="luna-colour-dot me-1 align-middle" style="background-color: {{ mat.colour_hex }}; width: 10px; height: 10px;" aria-hidden="true"></span>
+                  {{ mat.colour }}
+                </div>
+              </div>
+            </div>
+          </td>
+          <td>
+            {% if mat.stock_status == 'out_of_stock' %}
+            <span class="badge text-bg-danger">SOLD OUT</span>
+            {% elif mat.stock_status == 'low_stock' %}
+            <span class="badge text-bg-warning text-dark">Low Stock</span>
+            {% else %}
+            <span class="badge text-bg-success">In Stock</span>
+            {% endif %}
+          </td>
+          <td class="fw-bold tabular-nums">{{ mat.quantity_display }}</td>
+          <td class="text-muted tabular-nums">≤ {{ mat.threshold_display }}</td>
+          <td>
+            {% if mat.supplier or mat.unit_cost_bhd is not None or mat.last_purchase_date %}
+              {% if mat.supplier %}<div class="fw-semibold">{{ mat.supplier }}</div>{% endif %}
+              <div class="text-muted tabular-nums" style="font-size: 0.78rem;">
+                {% if mat.unit_cost_bhd is not None %}{{ mat.unit_cost_bhd|floatformat:3 }} BHD / m{% endif %}
+                {% if mat.unit_cost_bhd is not None and mat.last_purchase_date %} · {% endif %}
+                {% if mat.last_purchase_date %}{{ mat.last_purchase_date }}{% endif %}
+              </div>
+            {% else %}
+              <span class="text-muted">—</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+              <button
+                type="button"
+                class="btn btn-sm luna-btn-plum js-open-adjust-modal"
+                data-tab="shila"
+                data-name="{{ mat.name }}"
+                data-colour="{{ mat.colour }}"
+                data-colour-hex="{{ mat.colour_hex }}"
+                data-stock="{{ mat.quantity_display }}"
+                data-stock-num="{{ mat.stock_quantity }}"
+                data-threshold="{{ mat.low_stock_threshold }}"
+                data-action="{% url 'atelier_admin:material_adjust' mat.material_key %}"
+              >
+                Adjust
+              </button>
+              <form method="post" action="{% url 'atelier_admin:material_toggle_visibility' mat.material_key %}" class="m-0">
+                {% csrf_token %}
+                <input type="hidden" name="return_tab" value="shila" />
+                <button type="submit" class="btn btn-sm btn-outline-secondary">
+                  {% if mat.is_visible_to_customers == False %}Show{% else %}Hide{% endif %}
+                </button>
+              </form>
+              <form method="post" action="{% url 'atelier_admin:material_remove' mat.material_key %}" class="m-0" onsubmit="return confirm('Remove {{ mat.name|escapejs }} from active Shila inventory? Historical orders, designs, and stock movements will be preserved.');">
+                {% csrf_token %}
+                <input type="hidden" name="return_tab" value="shila" />
+                <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="small text-muted mb-0">No Shila colours match your search criteria.</p>
+  {% endif %}
+</div>

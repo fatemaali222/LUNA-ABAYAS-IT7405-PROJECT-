@@ -1,0 +1,490 @@
+{% extends "base.html" %}
+{% load static luna_currency %}
+
+{% block title %}{{ product.name.en }} — LUNA ABAYAS{% endblock %}
+
+{% block content %}
+<section class="container-xl pt-4 pb-5">
+  <nav aria-label="Breadcrumb" class="mb-3">
+    <ol class="breadcrumb small mb-0">
+      <li class="breadcrumb-item"><a href="{% url 'catalog:home' %}" class="text-decoration-none text-muted">Home</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'catalog:categories' %}" class="text-decoration-none text-muted">Category</a></li>
+      {% if collection %}
+      <li class="breadcrumb-item">
+        <a href="{% url 'catalog:categories' %}?collection={{ collection.slug|urlencode }}" class="text-decoration-none text-muted">{{ collection.name.en }}</a>
+      </li>
+      {% endif %}
+      <li class="breadcrumb-item active text-plum fw-semibold" aria-current="page">{{ product.name.en }}</li>
+    </ol>
+  </nav>
+
+  {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-light border small py-2 mb-3 fw-semibold" role="status">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="row g-4 align-items-start">
+    <!-- Left Column: Tall Portrait Gallery with Zoom + Prev/Next + Front | Side | Back Pill (Screenshots 3-5) -->
+    <div class="col-12 col-lg-5">
+      <div class="luna-pd-ov-left border rounded-4 overflow-hidden shadow-sm">
+        <div id="pdStage" class="luna-pd-ov-stage" style="min-height: 520px;" title="Click image to zoom">
+          <button type="button" id="pdZoomBtn" class="luna-pd-ov-zoom-btn" aria-label="Zoom image">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              <line x1="11" y1="8" x2="11" y2="14"></line>
+              <line x1="8" y1="11" x2="14" y2="11"></line>
+            </svg>
+            <span>Zoom</span>
+          </button>
+          <button type="button" id="pdPrevAngle" class="luna-pd-ov-nav-arrow is-prev" aria-label="Previous view">‹</button>
+          <img id="pdMainImage" src="{{ front_img }}" alt="{{ product.name.en }}" />
+          <button type="button" id="pdNextAngle" class="luna-pd-ov-nav-arrow is-next" aria-label="Next view">›</button>
+        </div>
+        <div class="luna-pd-ov-stage-footer">
+          <div class="luna-pd-ov-angle-pill" role="group" aria-label="Product angle selector">
+            <button type="button" class="luna-pd-ov-angle-btn js-pd-angle is-active" data-angle="front">Front</button>
+            <button type="button" class="luna-pd-ov-angle-btn js-pd-angle" data-angle="side">Side</button>
+            <button type="button" class="luna-pd-ov-angle-btn js-pd-angle" data-angle="back">Back</button>
+          </div>
+          <div class="luna-pd-ov-caption">Tap image to zoom · Swipe or select Front, Side, Back</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Options matching Screenshots 3, 4, 5 (Zero Warehouse Quantities Exposed) -->
+    <div class="col-12 col-lg-7">
+      <div class="bg-white border rounded-4 p-3 p-md-4 shadow-sm">
+        <div class="d-flex align-items-start justify-content-between gap-2">
+          <div>
+            <div class="luna-pd-ov-eyebrow">{{ product.fabric_summary.en }}</div>
+            <h1 class="luna-pd-ov-title fs-3">{{ product.name.en }}</h1>
+          </div>
+          <div class="text-end flex-shrink-0">
+            <span id="pdStockBadge" class="luna-pd-ov-status-pill {% if in_stock %}is-in{% else %}is-out{% endif %}">
+              {% if in_stock %}In Stock{% else %}SOLD OUT{% endif %}
+            </span>
+            <div id="pdLivePrice" class="luna-pd-ov-price tabular-nums mt-1">
+              {{ product.price_bhd|luna_price_compact:selected_currency }}
+            </div>
+            {% if product.original_price_bhd %}
+            <div class="luna-product-price-orig tabular-nums">{{ product.original_price_bhd|luna_price_compact:selected_currency }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="luna-pd-ov-delivery-bar js-live-delivery-text mt-3">
+          <span aria-hidden="true">{{ selected_country_meta.flag|default:"🇧🇭" }}</span>
+          <span>Delivery to <strong>{{ selected_country_meta.name|default:"Bahrain" }}</strong> · {{ selected_country_meta.detail_note }}</span>
+        </div>
+
+        <div id="pdVariantStockWarning" class="luna-pd-ov-soldout-banner mt-3 {% if in_stock %}d-none{% endif %}" role="alert">
+          {% if not in_stock %}<strong>SOLD OUT:</strong> {{ product.name.en }} is currently SOLD OUT.{% endif %}
+        </div>
+
+        {% if product.description.en %}
+        <p class="small text-muted mt-3 mb-3">{{ product.description.en }}</p>
+        {% endif %}
+
+        <form method="post" action="{% url 'orders:add_to_cart' product.slug %}" id="pdAddToCartForm" class="mt-3">
+          {% csrf_token %}
+          <input type="hidden" name="colour" id="pdSelectedColourInput" value="{% if colour_gallery %}{{ colour_gallery.0.label }}{% else %}Original{% endif %}" />
+          <input type="hidden" name="size_mode" id="pdSizeModeInput" value="standard" />
+          <input type="hidden" name="size" id="pdSelectedSizeInput" value="{% if '54' in product.available_sizes %}54{% elif product.available_sizes %}{{ product.available_sizes.0 }}{% else %}54{% endif %}" />
+          <input type="hidden" name="include_shila" id="pdIncludeShilaInput" value="on" />
+          <input type="hidden" name="shila_colour_mode" id="pdShilaModeInput" value="match" />
+          <input type="hidden" name="shila_colour" id="pdShilaColourInput" value="__match__" />
+          <input type="hidden" name="shila_size" id="pdShilaSizeInput" value="2.0m" />
+          <input type="hidden" name="buttons" id="pdButtonsInput" value="Full Buttons" />
+          <input type="hidden" name="quantity" id="pdQuantityInput" value="1" />
+
+          <!-- Fabric Colour Card -->
+          {% if colour_gallery %}
+          <div class="luna-pd-ov-card">
+            <div class="luna-pd-ov-card-head">
+              <span class="luna-pd-ov-card-title">Fabric Colour</span>
+              <span id="pdSelectedColourName" class="luna-pd-ov-card-meta">{{ colour_gallery.0.label }}</span>
+            </div>
+            <div class="luna-pd-ov-colour-row" role="radiogroup" aria-label="Choose abaya colour">
+              {% for c in colour_gallery %}
+              <button
+                type="button"
+                class="luna-pd-ov-colour-tile js-pd-colour-btn {% if forloop.first %}is-active{% endif %}"
+                data-colour-code="{{ c.code }}"
+                data-colour-label="{{ c.label }}"
+                data-colour-hex="{{ c.hex }}"
+                data-swatch="{{ c.swatch_image }}"
+                data-front="{{ c.front }}"
+                data-side="{{ c.side }}"
+                data-back="{{ c.back }}"
+                aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+              >
+                <div class="luna-pd-ov-colour-thumb">
+                  {% if c.swatch_image %}
+                  <img src="{{ c.swatch_image }}" alt="{{ c.label }}" />
+                  {% else %}
+                  <span style="display:block;width:100%;height:100%;background:{{ c.hex }};"></span>
+                  {% endif %}
+                  <span class="luna-pd-ov-colour-check" aria-hidden="true">✓</span>
+                </div>
+                <span class="luna-pd-ov-colour-name">{{ c.label }}</span>
+              </button>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- Gulf Size (50–62) Card -->
+          <div class="luna-pd-ov-card">
+            <div class="luna-pd-ov-card-head">
+              <span class="luna-pd-ov-card-title">Gulf Size (50–62)</span>
+              <button type="button" class="luna-pd-ov-link-btn" data-bs-toggle="modal" data-bs-target="#lunaMeasurementGuideModal">Measurement Guide</button>
+            </div>
+
+            <div id="pdStandardSizePanel">
+              <div class="luna-pd-ov-size-row" role="radiogroup" aria-label="Choose Gulf size">
+                {% for sz in product.available_sizes %}
+                <button
+                  type="button"
+                  class="luna-pd-ov-size-btn js-pd-size-btn {% if sz == '54' %}is-active{% elif forloop.first and '54' not in product.available_sizes %}is-active{% endif %}"
+                  data-size="{{ sz }}"
+                >{{ sz }}</button>
+                {% endfor %}
+              </div>
+              <div class="small text-muted mt-2" style="font-size: 0.72rem;">
+                Standard Gulf lengths in inches (50 Petite · 54 Standard · 58–62 Tall).
+              </div>
+            </div>
+          </div>
+
+          <!-- Shila Card (+3 BHD, Match or Choose Your Own, ZERO Warehouse Metre Numbers) -->
+          <div class="luna-pd-ov-card">
+            <div class="luna-pd-ov-card-head">
+              <span class="luna-pd-ov-card-title">Shila</span>
+              <span class="luna-pd-ov-card-meta">+{{ 3|luna_price_compact:selected_currency }}</span>
+            </div>
+            <div class="luna-seg-tabs">
+              <button type="button" class="luna-seg-tab js-pd-shila-toggle is-active" data-include="1">Include Shila</button>
+              <button type="button" class="luna-seg-tab js-pd-shila-toggle" data-include="0">Without Shila</button>
+            </div>
+            <div id="pdShilaBody">
+              <div class="luna-pd-ov-card-head mb-2 mt-2">
+                <span class="luna-pd-ov-card-title" style="font-size: 0.78rem;">Shila Colour</span>
+              </div>
+              <div class="luna-seg-tabs">
+                <button type="button" class="luna-seg-tab js-pd-shila-mode is-active" data-shila-mode="match">Match Shila Colour with Abaya</button>
+                <button type="button" class="luna-seg-tab js-pd-shila-mode" data-shila-mode="choose-own-colour">Choose Your Own Shila Colour</button>
+              </div>
+              <div id="pdShilaAutoMatchBox" class="luna-shila-automatch-box"></div>
+              <div id="pdShilaMatchAlert" class="luna-shila-alert-box d-none"></div>
+              <div id="pdShilaOwnGrid" class="luna-shila-swatch-grid mb-3 d-none">
+                {% for sc in shila_availability %}
+                <button
+                  type="button"
+                  class="luna-shila-swatch-card js-pd-shila-card {% if sc.is_sold_out %}is-sold-out{% endif %}"
+                  data-shila-id="{{ sc.colour_id }}"
+                  {% if sc.is_sold_out %}disabled{% endif %}
+                >
+                  <div class="luna-shila-swatch-thumb">
+                    {% if sc.image %}
+                    <img src="{{ sc.image }}" alt="{{ sc.colour }} Shila" />
+                    {% else %}
+                    <span class="w-100 h-100 d-block" style="background-color: {{ sc.hex|default:'#1B191B' }};"></span>
+                    {% endif %}
+                    {% if sc.is_sold_out %}<span class="luna-shila-soldout-pill">Sold Out</span>{% endif %}
+                  </div>
+                  <span class="luna-shila-swatch-name">{{ sc.colour }}</span>
+                </button>
+                {% endfor %}
+              </div>
+
+              <div class="luna-pd-ov-card-head mb-2 mt-2">
+                <span class="luna-pd-ov-card-title" style="font-size: 0.78rem;">Shila Size</span>
+                <span id="pdShilaSizeLabel" class="luna-pd-ov-card-meta">2.0m Standard Drape</span>
+              </div>
+              <div class="luna-shila-size-grid">
+                <button type="button" class="luna-shila-size-card js-pd-shila-size" data-shila-size="1.5m" data-full="1.5m Petite Wrap">
+                  <span class="luna-shila-size-val">1.5m</span><span class="luna-shila-size-sub">Petite Wrap</span>
+                </button>
+                <button type="button" class="luna-shila-size-card js-pd-shila-size" data-shila-size="1.75m" data-full="1.75m Classic">
+                  <span class="luna-shila-size-val">1.75m</span><span class="luna-shila-size-sub">Classic</span>
+                </button>
+                <button type="button" class="luna-shila-size-card js-pd-shila-size is-active" data-shila-size="2.0m" data-full="2.0m Standard Drape">
+                  <span class="luna-shila-size-val">2.0m</span><span class="luna-shila-size-sub">Standard Drape</span>
+                </button>
+                <button type="button" class="luna-shila-size-card js-pd-shila-size" data-shila-size="2.5m" data-full="2.5m Full Couture">
+                  <span class="luna-shila-size-val">2.5m</span><span class="luna-shila-size-sub">Full Couture</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Buttons Card -->
+          <div class="luna-pd-ov-card">
+            <div class="luna-pd-ov-card-head">
+              <span class="luna-pd-ov-card-title">Buttons</span>
+              <span class="luna-pd-ov-card-meta">Hidden Snap Fastening</span>
+            </div>
+            <div class="luna-snap-list">
+              <button type="button" class="luna-snap-option js-pd-snap-btn" data-buttons="No Buttons">
+                <span>No Buttons</span><span class="luna-snap-option-tag">Included</span>
+              </button>
+              <button type="button" class="luna-snap-option js-pd-snap-btn" data-buttons="One Button">
+                <span>One Button</span><span class="luna-snap-option-tag">Included</span>
+              </button>
+              <button type="button" class="luna-snap-option js-pd-snap-btn is-active" data-buttons="Full Buttons">
+                <span>Full Buttons</span><span class="luna-snap-option-tag">Included</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quantity Card -->
+          <div class="luna-pd-ov-card">
+            <div class="d-flex align-items-center justify-content-between">
+              <span class="luna-pd-ov-card-title">Quantity</span>
+              <div class="luna-qty-stepper" role="group" aria-label="Select quantity">
+                <button type="button" id="pdQtyDec" class="luna-qty-btn" aria-label="Decrease quantity">−</button>
+                <span id="pdQtyVal" class="luna-qty-val tabular-nums">1</span>
+                <button type="button" id="pdQtyInc" class="luna-qty-btn" aria-label="Increase quantity">+</button>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" id="pdAddToCartBtn" class="luna-pd-ov-cta mt-2" {% if not in_stock %}disabled{% endif %}>
+            {% if in_stock %}Add to Cart{% else %}SOLD OUT{% endif %}
+          </button>
+        </form>
+
+        <div class="d-flex align-items-center justify-content-between pt-3 mt-3 border-top">
+          <button
+            type="button"
+            class="btn btn-sm luna-btn-explore js-wishlist-toggle {% if product.slug in wishlist_slugs %}is-saved{% endif %}"
+            data-slug="{{ product.slug }}"
+            data-toggle-url="{% url 'orders:toggle_wishlist' product.slug %}"
+            data-label-mode="text"
+            aria-pressed="{% if product.slug in wishlist_slugs %}true{% else %}false{% endif %}"
+          >
+            {% if product.slug in wishlist_slugs %}Saved in Wishlist{% else %}Save to Wishlist{% endif %}
+          </button>
+          <a href="{% url 'catalog:categories' %}" class="small text-muted text-decoration-underline">Continue browsing</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if related_products %}
+  <div class="mt-5 pt-4 border-top">
+    <h2 class="h4 fw-bold mb-3" style="color: #211c1e;">More from {{ collection.name.en }}</h2>
+    <div class="luna-product-grid-5">
+      {% for rel in related_products %}
+        {% include "partials/product_card.html" with product=rel %}
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+<script id="pdShilaAvailJson" type="application/json">{{ shila_availability_json|default:"[]"|safe }}</script>
+<script id="pdVariantAvailJson" type="application/json">{{ variant_availability_json|default:"[]"|safe }}</script>
+<script>
+(function () {
+  const ALIASES = {
+    "black": "midnight-black", "midnight black": "midnight-black", "jet black": "midnight-black", "charcoal": "midnight-black",
+    "grey": "warm-taupe", "gray": "warm-taupe", "stone grey": "warm-taupe", "taupe": "warm-taupe", "warm taupe": "warm-taupe",
+    "sand": "sand-beige", "beige": "sand-beige", "sand beige": "sand-beige",
+    "plum": "deep-plum", "purple": "deep-plum", "deep plum": "deep-plum",
+    "brown": "espresso-brown", "espresso": "espresso-brown", "espresso brown": "espresso-brown",
+    "navy": "slate-navy", "blue": "slate-navy", "slate navy": "slate-navy",
+    "olive": "olive-sage", "green": "olive-sage", "olive sage": "olive-sage", "olive green": "olive-sage",
+    "pink": "dusty-rose", "rose": "dusty-rose", "dusty rose": "dusty-rose",
+    "white": "ivory-cream", "ivory": "ivory-cream", "cream": "ivory-cream", "ivory cream": "ivory-cream",
+    "burgundy": "burgundy-wine", "wine": "burgundy-wine", "maroon": "burgundy-wine", "burgundy wine": "burgundy-wine"
+  };
+
+  const normKey = (v) => { const s = String(v || "").trim().toLowerCase().replace(/\s+/g, " "); return ALIASES[s] || s.replace(/\s+/g, "-"); };
+  const fmtPrice = (n) => {
+    if (typeof window.lunaFormatPrice === "function") return window.lunaFormatPrice(n, true);
+    const v = Number(n || 0);
+    return Number.isInteger(v) ? v + " BHD" : v.toFixed(3).replace(/\.?0+$/, "") + " BHD";
+  };
+  const esc = (v) => String(v || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+  const shilaItems = JSON.parse(document.getElementById("pdShilaAvailJson")?.textContent || "[]");
+  const variantRows = JSON.parse(document.getElementById("pdVariantAvailJson")?.textContent || "[]");
+  const baseInStock = {{ in_stock|yesno:"true,false" }};
+  const basePriceBhd = Number("{{ product.price_bhd|default:0 }}") || 0;
+  const productName = "{{ product.name.en|escapejs }}";
+
+  const mainImg = document.getElementById("pdMainImage");
+  const angleBtns = Array.from(document.querySelectorAll(".js-pd-angle"));
+  const colourBtns = Array.from(document.querySelectorAll(".js-pd-colour-btn"));
+  const sizeBtns = Array.from(document.querySelectorAll(".js-pd-size-btn"));
+  const shilaToggleBtns = Array.from(document.querySelectorAll(".js-pd-shila-toggle"));
+  const shilaModeBtns = Array.from(document.querySelectorAll(".js-pd-shila-mode"));
+  const shilaCards = Array.from(document.querySelectorAll(".js-pd-shila-card"));
+  const shilaSizeBtns = Array.from(document.querySelectorAll(".js-pd-shila-size"));
+  const snapBtns = Array.from(document.querySelectorAll(".js-pd-snap-btn"));
+
+  const ANGLES = ["front", "side", "back"];
+  let angle = "front";
+  let views = { front: "{{ front_img|escapejs }}", side: "{{ side_img|escapejs }}", back: "{{ back_img|escapejs }}" };
+  let activeColour = colourBtns[0] ? colourBtns[0].dataset.colourLabel : "Original";
+  let activeSwatch = colourBtns[0] ? colourBtns[0].dataset.swatch : "";
+  let activeHex = colourBtns[0] ? colourBtns[0].dataset.colourHex : "#1B191B";
+  let selectedSize = document.getElementById("pdSelectedSizeInput")?.value || "54";
+  let includeShila = true;
+  let shilaMode = "match";
+  let selectedShilaId = (shilaItems.find((s) => !s.is_sold_out && s.in_stock) || {}).colour_id || "";
+  let shilaSize = "2.0m";
+  let quantity = 1;
+
+  function applyAngle() {
+    if (mainImg && views[angle]) mainImg.src = views[angle];
+    angleBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.angle === angle));
+  }
+  angleBtns.forEach((b) => b.addEventListener("click", () => { angle = b.dataset.angle || "front"; applyAngle(); }));
+  document.getElementById("pdPrevAngle")?.addEventListener("click", (e) => { e.stopPropagation(); angle = ANGLES[(ANGLES.indexOf(angle) + 2) % 3]; applyAngle(); });
+  document.getElementById("pdNextAngle")?.addEventListener("click", (e) => { e.stopPropagation(); angle = ANGLES[(ANGLES.indexOf(angle) + 1) % 3]; applyAngle(); });
+  const openZoom = () => window.lunaOpenZoomLightbox && window.lunaOpenZoomLightbox([views.front, views.side, views.back], ANGLES.indexOf(angle), productName);
+  document.getElementById("pdZoomBtn")?.addEventListener("click", (e) => { e.stopPropagation(); openZoom(); });
+  document.getElementById("pdStage")?.addEventListener("click", openZoom);
+
+  function isVarInStock(col, sz) {
+    if (!baseInStock || !Array.isArray(variantRows) || variantRows.length === 0) return false;
+    const ck = normKey(col), cr = String(col || "").trim().toLowerCase();
+    const sk = String(sz || "").trim().toLowerCase().replace(/^(?:gulf|size)\s*/i, "");
+    const found = variantRows.find((r) => (String(r.colour || "").trim().toLowerCase() === cr || normKey(r.colour) === ck) && String(r.size || "").trim().toLowerCase().replace(/^(?:gulf|size)\s*/i, "") === sk);
+    return Boolean(found && found.in_stock);
+  }
+
+  function findShila(val) {
+    const n = String(val || "").trim().toLowerCase(), nk = normKey(val);
+    return shilaItems.find((s) => String(s.colour_id || "").toLowerCase() === n || String(s.colour_id || "").toLowerCase() === nk || String(s.colour || "").toLowerCase() === n || normKey(s.colour) === nk) || null;
+  }
+
+  function shilaAvail(rec, len) {
+    if (!rec || rec.is_sold_out || !rec.in_stock) return false;
+    const m = rec.available_lengths || {};
+    if (Object.prototype.hasOwnProperty.call(m, len)) return Boolean(m[len]);
+    if (len === "2.0m" && Object.prototype.hasOwnProperty.call(m, "2m")) return Boolean(m["2m"]);
+    return true;
+  }
+
+  function renderAll() {
+    if (baseInStock && !isVarInStock(activeColour, selectedSize)) {
+      const firstAvailBtn = sizeBtns.find((b) => isVarInStock(activeColour, b.dataset.size || ""));
+      if (firstAvailBtn && firstAvailBtn.dataset.size) {
+        selectedSize = firstAvailBtn.dataset.size;
+      }
+    }
+    sizeBtns.forEach((b) => {
+      const sz = b.dataset.size || "";
+      const ok = isVarInStock(activeColour, sz);
+      b.disabled = !ok;
+      b.classList.toggle("is-out", !ok);
+      b.classList.toggle("is-active", sz === selectedSize);
+      b.textContent = ok ? sz : sz + " · Out";
+    });
+
+    document.getElementById("pdSizeModeInput").value = "standard";
+    document.getElementById("pdSelectedSizeInput").value = selectedSize;
+    document.getElementById("pdQuantityInput").value = String(quantity);
+    const qtyValEl = document.getElementById("pdQtyVal");
+    if (qtyValEl) qtyValEl.textContent = String(quantity);
+
+    document.getElementById("pdIncludeShilaInput").value = includeShila ? "on" : "";
+    document.getElementById("pdShilaModeInput").value = includeShila ? shilaMode : "";
+    document.getElementById("pdShilaColourInput").value = includeShila ? (shilaMode === "match" ? "__match__" : selectedShilaId) : "";
+    document.getElementById("pdShilaSizeInput").value = includeShila ? shilaSize : "";
+    document.getElementById("pdShilaBody").classList.toggle("d-none", !includeShila);
+    shilaToggleBtns.forEach((b) => b.classList.toggle("is-active", (b.dataset.include === "1") === includeShila));
+    shilaModeBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.shilaMode === shilaMode));
+
+    const matchedRec = findShila(activeColour);
+    const matchOk = shilaAvail(matchedRec, shilaSize);
+    const autoBox = document.getElementById("pdShilaAutoMatchBox");
+    const alertBox = document.getElementById("pdShilaMatchAlert");
+    const ownGrid = document.getElementById("pdShilaOwnGrid");
+
+    autoBox.classList.toggle("d-none", shilaMode !== "match");
+    if (shilaMode === "match") {
+      const sw = (matchedRec && matchedRec.image) || activeSwatch;
+      autoBox.innerHTML =
+        '<div class="luna-shila-automatch-swatch">' + (sw ? '<img src="' + esc(sw) + '" alt="' + esc(activeColour) + '" />' : '<span style="display:block;width:100%;height:100%;background:' + esc(activeHex) + ';"></span>') + "</div>" +
+        "<div>Shila colour automatically matches your selected abaya colour (<strong>" + esc(activeColour) + "</strong>).</div>";
+    }
+    const showAlert = includeShila && shilaMode === "match" && !matchOk;
+    alertBox.classList.toggle("d-none", !showAlert);
+    if (showAlert) {
+      alertBox.innerHTML =
+        "<div><strong>Matching Shila SOLD OUT:</strong> " + esc((matchedRec && matchedRec.colour) || activeColour) + " Shila is currently SOLD OUT. Please choose another available Shila colour or select Without Shila.</div>" +
+        '<button type="button" class="luna-shila-switch-btn" id="pdSwitchShilaBtn">Choose Another Shila Colour</button>';
+      document.getElementById("pdSwitchShilaBtn")?.addEventListener("click", () => { shilaMode = "choose-own-colour"; renderAll(); });
+    }
+    ownGrid.classList.toggle("d-none", shilaMode !== "choose-own-colour");
+    shilaCards.forEach((c) => c.classList.toggle("is-active", c.dataset.shilaId === selectedShilaId));
+    shilaSizeBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.shilaSize === shilaSize));
+
+    const unitPrice = basePriceBhd + (includeShila ? 3 : 0);
+    const total = unitPrice * quantity;
+    document.getElementById("pdLivePrice").textContent = fmtPrice(unitPrice);
+
+    const varOk = isVarInStock(activeColour, selectedSize);
+    const activeShilaRec = shilaMode === "match" ? matchedRec : findShila(selectedShilaId);
+    const shilaOk = !includeShila || shilaAvail(activeShilaRec, shilaSize);
+
+    const badge = document.getElementById("pdStockBadge");
+    const warn = document.getElementById("pdVariantStockWarning");
+    const cta = document.getElementById("pdAddToCartBtn");
+
+    if (!baseInStock || !varOk) {
+      badge.className = "luna-pd-ov-status-pill is-out";
+      badge.textContent = "SOLD OUT";
+      warn.innerHTML = "<strong>SOLD OUT:</strong> " + esc(productName) + (!baseInStock ? " is currently SOLD OUT." : " (" + esc(activeColour) + ", Size " + esc(selectedSize) + ") is currently SOLD OUT.");
+      warn.classList.remove("d-none");
+    } else {
+      badge.className = "luna-pd-ov-status-pill is-in";
+      badge.textContent = "In Stock";
+      warn.classList.add("d-none");
+    }
+
+    cta.disabled = !(baseInStock && varOk && shilaOk);
+    if (!baseInStock || !varOk) cta.textContent = "SOLD OUT";
+    else if (!shilaOk) cta.textContent = "Select an Available Shila or Order Without Shila";
+    else cta.textContent = "Add to Cart — " + fmtPrice(total);
+  }
+
+  colourBtns.forEach((btn) => btn.addEventListener("click", () => {
+    activeColour = btn.dataset.colourLabel || "Original";
+    activeSwatch = btn.dataset.swatch || "";
+    activeHex = btn.dataset.colourHex || "#1B191B";
+    const nextFront = btn.dataset.front || views.front;
+    views = { front: nextFront, side: btn.dataset.side || nextFront, back: btn.dataset.back || nextFront };
+    document.getElementById("pdSelectedColourInput").value = activeColour;
+    document.getElementById("pdSelectedColourName").textContent = activeColour;
+    colourBtns.forEach((b) => { b.classList.toggle("is-active", b === btn); b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+    applyAngle();
+    renderAll();
+  }));
+
+  sizeBtns.forEach((b) => b.addEventListener("click", () => { if (!b.disabled) { selectedSize = b.dataset.size || "54"; renderAll(); } }));
+  shilaToggleBtns.forEach((b) => b.addEventListener("click", () => { includeShila = b.dataset.include === "1"; renderAll(); }));
+  shilaModeBtns.forEach((b) => b.addEventListener("click", () => { shilaMode = b.dataset.shilaMode || "match"; renderAll(); }));
+  shilaCards.forEach((c) => c.addEventListener("click", () => { if (!c.disabled) { selectedShilaId = c.dataset.shilaId || ""; renderAll(); } }));
+  shilaSizeBtns.forEach((b) => b.addEventListener("click", () => {
+    shilaSize = b.dataset.shilaSize || "2.0m";
+    document.getElementById("pdShilaSizeLabel").textContent = b.dataset.full || shilaSize;
+    renderAll();
+  }));
+  snapBtns.forEach((b) => b.addEventListener("click", () => {
+    document.getElementById("pdButtonsInput").value = b.dataset.buttons || "Full Buttons";
+    snapBtns.forEach((btn) => btn.classList.toggle("is-active", btn === b));
+  }));
+  document.getElementById("pdQtyDec")?.addEventListener("click", () => { quantity = Math.max(1, quantity - 1); renderAll(); });
+  document.getElementById("pdQtyInc")?.addEventListener("click", () => { quantity = Math.min(20, quantity + 1); renderAll(); });
+
+  renderAll();
+})();
+</script>
+{% endblock %}

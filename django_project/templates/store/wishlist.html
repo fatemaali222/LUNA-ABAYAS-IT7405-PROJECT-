@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Wishlist — LUNA ABAYAS{% endblock %}
+
+{% block content %}
+<section class="container-xl pt-4 pb-5" data-wishlist-page="1">
+  <div class="pb-3 mb-4 border-bottom d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-2">
+    <div>
+      <nav aria-label="Breadcrumb" class="mb-1">
+        <ol class="breadcrumb small mb-0">
+          <li class="breadcrumb-item"><a href="{% url 'catalog:home' %}" class="text-decoration-none text-muted">Home</a></li>
+          <li class="breadcrumb-item active text-plum fw-semibold" aria-current="page">Wishlist</li>
+        </ol>
+      </nav>
+      <h1 class="luna-cat-heading mb-0">My Wishlist</h1>
+    </div>
+    <p class="small text-muted mb-0 tabular-nums"><span class="js-wishlist-count-text">{{ products|length }}</span> saved abaya{{ products|length|pluralize }}</p>
+  </div>
+
+  {% if products %}
+    <div class="luna-product-grid-5" id="wishlistPageGrid">
+      {% for product in products %}
+        {% include "partials/product_card.html" with product=product %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="luna-empty-card text-center py-5 px-3">
+      <div class="luna-empty-icon mb-3 mx-auto" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>
+      </div>
+      <h2 class="h5 fw-bold mb-2">Your wishlist is empty</h2>
+      <p class="small text-muted mb-4 mx-auto" style="max-width: 38ch;">
+        Tap the heart icon on any LUNA abaya to save your favourite cuts and fabrics for later.
+      </p>
+      <a href="{% url 'catalog:categories' %}" class="btn luna-btn-plum px-4">Browse Abayas</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

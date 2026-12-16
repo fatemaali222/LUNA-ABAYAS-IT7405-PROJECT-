@@ -1,0 +1,150 @@
+{% load luna_currency %}
+<div class="col">
+  <article
+    class="luna-product-card"
+    data-slug="{{ product.slug }}"
+    data-active-angle="front"
+    data-active-colour="{% if product.colour_gallery %}{{ product.colour_gallery.0.label }}{% elif product.available_colours %}{{ product.available_colours.0.label.en }}{% endif %}"
+  >
+    <div class="luna-product-frame">
+      {% if not product.in_stock %}
+      <span class="luna-card-badge is-out">SOLD OUT</span>
+      {% elif product.discount_percent %}
+      <span class="luna-card-badge">-{{ product.discount_percent }}%</span>
+      {% elif product.is_new_arrival %}
+      <span class="luna-card-badge is-new">New</span>
+      {% elif product.is_best_seller %}
+      <span class="luna-card-badge">Best Seller</span>
+      {% elif product.badge and product.badge != 'New' and product.badge != 'Best Seller' %}
+      <span class="luna-card-badge">{{ product.badge }}</span>
+      {% endif %}
+
+      <button
+        type="button"
+        class="luna-card-wishlist-btn js-wishlist-toggle {% if product.slug in wishlist_slugs %}is-saved{% endif %}"
+        data-slug="{{ product.slug }}"
+        data-toggle-url="{% url 'orders:toggle_wishlist' product.slug %}"
+        aria-pressed="{% if product.slug in wishlist_slugs %}true{% else %}false{% endif %}"
+        aria-label="{% if product.slug in wishlist_slugs %}Remove {{ product.name.en }} from wishlist{% else %}Save {{ product.name.en }} to wishlist{% endif %}"
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="{% if product.slug in wishlist_slugs %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>
+      </button>
+
+      <a
+        href="{% url 'catalog:product_detail' product.slug %}"
+        class="luna-product-frame-link js-open-product-overlay"
+        data-slug="{{ product.slug }}"
+        aria-label="View {{ product.name.en }}"
+      >
+        <img
+          src="{% if product.colour_gallery %}{{ product.colour_gallery.0.front }}{% else %}{{ product.images.0 }}{% endif %}"
+          alt="{{ product.name.en }}"
+          class="luna-product-img js-card-primary-img"
+          loading="lazy"
+        />
+      </a>
+
+      <!-- Floating Front | Side | Back Pill inside Product Image (Screenshot 7) -->
+      <div class="luna-card-angle-pill" role="group" aria-label="Preview view angles for {{ product.name.en }}">
+        <button
+          type="button"
+          class="luna-card-angle-btn js-card-angle is-active"
+          data-angle="front"
+          data-src="{% if product.colour_gallery %}{{ product.colour_gallery.0.front }}{% else %}{{ product.images.0 }}{% endif %}"
+        >Front</button>
+        <button
+          type="button"
+          class="luna-card-angle-btn js-card-angle"
+          data-angle="side"
+          data-src="{% if product.colour_gallery %}{{ product.colour_gallery.0.side }}{% elif product.views.side %}{{ product.views.side }}{% else %}{{ product.images.0 }}{% endif %}"
+        >Side</button>
+        <button
+          type="button"
+          class="luna-card-angle-btn js-card-angle"
+          data-angle="back"
+          data-src="{% if product.colour_gallery %}{{ product.colour_gallery.0.back }}{% elif product.views.back %}{{ product.views.back }}{% else %}{{ product.images.0 }}{% endif %}"
+        >Back</button>
+      </div>
+    </div>
+
+    <div class="luna-card-body">
+      <!-- Square Fabric Texture Swatches + Active Colour Name (Screenshot 7) -->
+      {% if product.colour_gallery %}
+      <div class="luna-card-swatch-row">
+        <div class="luna-card-swatches" role="group" aria-label="Available colours for {{ product.name.en }}">
+          {% for c in product.colour_gallery|slice:":4" %}
+          <button
+            type="button"
+            class="luna-card-swatch-tile js-card-swatch {% if forloop.first %}is-active{% endif %}"
+            data-colour-label="{{ c.label }}"
+            data-front="{{ c.front }}"
+            data-side="{{ c.side }}"
+            data-back="{{ c.back }}"
+            title="Preview {{ c.label }}"
+            aria-label="Preview {{ product.name.en }} in {{ c.label }}"
+          >
+            {% if c.swatch_image %}
+            <img src="{{ c.swatch_image }}" alt="{{ c.label }}" />
+            {% else %}
+            <span style="background-color: {{ c.hex }};"></span>
+            {% endif %}
+          </button>
+          {% endfor %}
+        </div>
+        <span class="luna-card-colour-label js-card-colour-label">{{ product.colour_gallery.0.label }}</span>
+      </div>
+      {% endif %}
+
+      <p class="luna-product-meta">{{ product.fabric_summary.en }}</p>
+      <h3 class="luna-product-title">
+        <a
+          href="{% url 'catalog:product_detail' product.slug %}"
+          class="text-decoration-none text-reset js-open-product-overlay"
+          data-slug="{{ product.slug }}"
+        >{{ product.name.en }}</a>
+      </h3>
+
+      <div class="luna-product-price-row tabular-nums">
+        <span class="luna-product-price">{{ product.price_bhd|luna_price_compact:selected_currency }}</span>
+        {% if product.original_price_bhd %}
+        <span class="luna-product-price-orig">{{ product.original_price_bhd|luna_price_compact:selected_currency }}</span>
+        {% endif %}
+      </div>
+
+      <div class="luna-card-actions">
+        <a
+          href="{% url 'catalog:product_detail' product.slug %}"
+          class="luna-card-details-link js-open-product-overlay"
+          data-slug="{{ product.slug }}"
+        >View Details</a>
+
+        {% if product.in_stock %}
+        <button
+          type="button"
+          class="luna-card-select-btn js-open-product-overlay"
+          data-slug="{{ product.slug }}"
+          aria-label="Select options for {{ product.name.en }}"
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span>Select</span>
+        </button>
+        {% else %}
+        <button type="button" class="luna-card-select-btn" disabled aria-label="{{ product.name.en }} is sold out">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span>SOLD OUT</span>
+        </button>
+        {% endif %}
+      </div>
+    </div>
+  </article>
+</div>

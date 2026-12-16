@@ -1,0 +1,1 @@
+# Catalog Django application package

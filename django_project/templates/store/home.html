@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<!-- Rounded Editorial Hero Carousel (Screenshot 1) -->
+<section class="container-xl pt-3 pb-4">
+  <div id="heroCarousel" class="carousel slide luna-hero-carousel" data-bs-ride="carousel">
+    <div class="carousel-indicators">
+      <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Winter Collection"></button>
+      <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1" aria-label="New Collection"></button>
+      <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2" aria-label="Wedding Collection"></button>
+    </div>
+    <div class="carousel-inner luna-hero-inner">
+      <div class="carousel-item active">
+        <div class="luna-hero-slide is-light-editorial">
+          <img src="{% static 'images/hero_winter_collection.jpg' %}" class="luna-hero-img" alt="Winter Collection — Structured Warmth" />
+          <div class="luna-hero-gradient"></div>
+          <div class="luna-hero-overlay">
+            <p class="luna-hero-kicker mb-2">WINTER COLLECTION</p>
+            <h1 class="luna-hero-title mb-2">Structured<br />Warmth</h1>
+            <p class="luna-hero-subtitle mb-3">Tailored wool-crepe silhouettes for cool evenings.</p>
+            <a href="{% url 'catalog:categories' %}?collection=winter" class="btn luna-btn-plum px-4 py-2">Shop Now</a>
+          </div>
+        </div>
+      </div>
+      <div class="carousel-item">
+        <div class="luna-hero-slide">
+          <img src="{% static 'images/hero_new_collection.jpg' %}" class="luna-hero-img" alt="Timeless Abayas — New Collection" />
+          <div class="luna-hero-gradient"></div>
+          <div class="luna-hero-overlay">
+            <p class="luna-hero-kicker mb-2">NEW COLLECTION</p>
+            <h2 class="luna-hero-title mb-2">Timeless<br />Abayas</h2>
+            <p class="luna-hero-subtitle mb-3">Elegant designs crafted in Bahrain for every occasion.</p>
+            <a href="{% url 'catalog:categories' %}" class="btn luna-btn-plum px-4 py-2">Shop Now</a>
+          </div>
+        </div>
+      </div>
+      <div class="carousel-item">
+        <div class="luna-hero-slide">
+          <img src="{% static 'images/hero_wedding_collection.jpg' %}" class="luna-hero-img" alt="Wedding & Occasion Abayas" />
+          <div class="luna-hero-gradient"></div>
+          <div class="luna-hero-overlay">
+            <p class="luna-hero-kicker mb-2">OCCASION COUTURE</p>
+            <h2 class="luna-hero-title mb-2">Evening &amp;<br />Wedding</h2>
+            <p class="luna-hero-subtitle mb-3">Signature modest silhouettes finished with refined atelier detail.</p>
+            <a href="{% url 'catalog:categories' %}?collection=wedding" class="btn luna-btn-plum px-4 py-2">Shop Now</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class="carousel-control-prev luna-hero-arrow" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev" aria-label="Previous slide">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+    <button class="carousel-control-next luna-hero-arrow" type="button" data-bs-target="#heroCarousel" data-bs-slide="next" aria-label="Next slide">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </button>
+  </div>
+</section>
+
+<!-- Discover New Ideas: Curated Collection Browsing (Zero Bespoke / Custom Tailoring Banner) -->
+<section class="container-xl pt-2 pb-4" id="discover-new-ideas">
+  <h2 class="h4 fw-bold mb-3" style="color: #211c1e;">Discover New Ideas</h2>
+  <div class="luna-discover-grid">
+    <a href="{% url 'catalog:categories' %}?collection=summer" class="luna-discover-card">
+      <img src="{% static 'images/col_summer.jpg' %}" alt="Summer Collection" />
+      <div class="luna-discover-card-overlay">
+        <span class="small text-uppercase" style="letter-spacing: 0.14em; opacity: 0.85;">Breathable Linen &amp; Nida</span>
+        <span class="h5 luna-serif mb-0">Summer Collection</span>
+      </div>
+    </a>
+    <a href="{% url 'catalog:categories' %}?collection=university" class="luna-discover-card">
+      <img src="{% static 'images/col_university.jpg' %}" alt="University & Everyday Collection" />
+      <div class="luna-discover-card-overlay">
+        <span class="small text-uppercase" style="letter-spacing: 0.14em; opacity: 0.85;">Effortless Daily Wear</span>
+        <span class="h5 luna-serif mb-0">University Collection</span>
+      </div>
+    </a>
+    <a href="{% url 'catalog:categories' %}?collection=eid" class="luna-discover-card">
+      <img src="{% static 'images/col_eid.jpg' %}" alt="Eid & Occasion Collection" />
+      <div class="luna-discover-card-overlay">
+        <span class="small text-uppercase" style="letter-spacing: 0.14em; opacity: 0.85;">Celebration Silhouettes</span>
+        <span class="h5 luna-serif mb-0">Eid Collection</span>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- Dynamic New Arrivals Section (Controlled Live via is_new_arrival in MongoDB) -->
+{% if new_arrivals_products %}
+<section class="container-xl luna-collection-section pb-4" id="new-arrivals" aria-labelledby="newArrivalsHeading">
+  <div class="mb-3">
+    <h2 id="newArrivalsHeading" class="h4 fw-bold mb-1" style="color: #211c1e;">New Arrivals</h2>
+    <p class="luna-section-subtitle mb-0">Our latest ready-to-wear silhouettes newly released from the atelier.</p>
+  </div>
+
+  <div class="luna-product-grid-5">
+    {% for product in new_arrivals_products %}
+      {% include "partials/product_card.html" with product=product %}
+    {% endfor %}
+  </div>
+
+  <div class="mt-4">
+    <a href="{% url 'catalog:categories' %}?new_arrival=1" class="luna-explore-more-bar">
+      Explore New Arrivals
+    </a>
+  </div>
+</section>
+{% endif %}
+
+<!-- Dynamic Best Sellers Section (Controlled Live via is_best_seller in MongoDB) -->
+{% if best_sellers_products %}
+<section class="container-xl luna-collection-section pb-4" id="best-sellers" aria-labelledby="bestSellersHeading">
+  <div class="mb-3">
+    <h2 id="bestSellersHeading" class="h4 fw-bold mb-1" style="color: #211c1e;">Best Sellers</h2>
+    <p class="luna-section-subtitle mb-0">Most-loved LUNA signature abayas curated by our atelier.</p>
+  </div>
+
+  <div class="luna-product-grid-5">
+    {% for product in best_sellers_products %}
+      {% include "partials/product_card.html" with product=product %}
+    {% endfor %}
+  </div>
+
+  <div class="mt-4">
+    <a href="{% url 'catalog:categories' %}?best_seller=1" class="luna-explore-more-bar">
+      Explore Best Sellers
+    </a>
+  </div>
+</section>
+{% endif %}
+
+<!-- Dynamic Featured Collections (Controlled Live from Atelier Admin → Collections) -->
+{% if featured_collections %}
+<section class="container-xl luna-collection-section pb-4" id="featured-collections" aria-labelledby="featuredCollectionsHeading">
+  <div class="luna-collection-header">
+    <div>
+      <p class="small text-uppercase fw-semibold mb-1" style="letter-spacing: 0.16em; color: var(--luna-plum-light);">Curated Spotlight</p>
+      <h2 id="featuredCollectionsHeading" class="luna-section-heading mb-0">Featured Collections</h2>
+    </div>
+  </div>
+
+  {% for fcol in featured_collections %}
+  <div class="{% if not forloop.last %}mb-5{% endif %}" data-featured-collection="{{ fcol.slug }}">
+    {% if fcol.banner_image or fcol.cover_image %}
+    <a href="{% url 'catalog:categories' %}?collection={{ fcol.slug|urlencode }}" class="luna-collection-banner-link mb-4">
+      <img src="{{ fcol.banner_image|default:fcol.cover_image }}" alt="{{ fcol.title }}" class="luna-collection-banner" loading="lazy" />
+      <div class="luna-collection-banner-caption">
+        <div>
+          <span class="small text-uppercase d-block mb-1" style="letter-spacing: 0.16em; opacity: 0.88;">Featured Collection</span>
+          <h3 class="h3 luna-serif text-white mb-1">{{ fcol.title }}</h3>
+          {% if fcol.subtitle %}
+          <p class="small mb-0" style="color: rgba(255, 255, 255, 0.9); max-width: 580px;">{{ fcol.subtitle }}</p>
+          {% endif %}
+        </div>
+        <span class="luna-collection-banner-cta flex-shrink-0">Shop Collection →</span>
+      </div>
+    </a>
+    {% else %}
+    <div class="mb-3 d-flex flex-wrap align-items-end justify-content-between gap-2">
+      <div>
+        <span class="small text-uppercase fw-semibold d-block mb-1" style="letter-spacing: 0.14em; color: var(--luna-plum-light);">Featured Collection</span>
+        <h3 class="h4 fw-bold mb-1" style="color: #211c1e;">{{ fcol.title }}</h3>
+        {% if fcol.subtitle %}
+        <p class="luna-section-subtitle mb-0">{{ fcol.subtitle }}</p>
+        {% endif %}
+      </div>
+      <a href="{% url 'catalog:categories' %}?collection={{ fcol.slug|urlencode }}" class="btn btn-sm luna-btn-plum px-3">Shop Collection</a>
+    </div>
+    {% endif %}
+
+    {% if fcol.products %}
+    <div class="luna-product-grid-5">
+      {% for product in fcol.products %}
+        {% include "partials/product_card.html" with product=product %}
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="mt-4">
+      <a href="{% url 'catalog:categories' %}?collection={{ fcol.slug|urlencode }}" class="luna-explore-more-bar">
+        Explore {{ fcol.title }}
+      </a>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+<!-- Live MongoDB Collection Showcase Sections (5-Column Grid + Full-Width Explore More — Screenshot 7) -->
+{% for section in collection_sections %}
+{% if section.products %}
+<section class="container-xl luna-collection-section pb-4">
+  <div class="mb-3">
+    <h2 class="h4 fw-bold mb-1" style="color: #211c1e;">{{ section.title }}</h2>
+    {% if section.subtitle %}
+    <p class="luna-section-subtitle mb-0">{{ section.subtitle }}</p>
+    {% endif %}
+  </div>
+
+  <div class="luna-product-grid-5">
+    {% for product in section.products %}
+      {% include "partials/product_card.html" with product=product %}
+    {% endfor %}
+  </div>
+
+  <div class="mt-4">
+    <a href="{% url 'catalog:categories' %}?collection={{ section.slug|urlencode }}" class="luna-explore-more-bar">
+      Explore more
+    </a>
+  </div>
+</section>
+{% endif %}
+{% endfor %}
+{% endblock %}

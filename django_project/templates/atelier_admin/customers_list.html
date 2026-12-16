@@ -1,0 +1,58 @@
+{% extends "atelier_admin/admin_base.html" %}
+
+{% block title %}Customers — LUNA Atelier Admin{% endblock %}
+{% block page_heading %}Customer Directory{% endblock %}
+
+{% block content %}
+<div class="luna-admin-card p-3 p-md-4 mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-12 col-md-8">
+      <label class="form-label small fw-semibold mb-1">Search Customers</label>
+      <input type="search" name="q" value="{{ search }}" class="form-control form-control-sm" placeholder="Customer name, email, or GCC mobile..." />
+    </div>
+    <div class="col-12 col-md-4 d-flex gap-2">
+      <button type="submit" class="btn btn-sm luna-btn-plum flex-fill">Search</button>
+      <a href="{% url 'atelier_admin:customers' %}" class="btn btn-sm luna-btn-explore">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="luna-admin-card p-3 p-md-4">
+  <div class="small text-muted fw-semibold mb-3">{{ customers|length }} customer{{ customers|length|pluralize }} in MongoDB (`abaya_store.customers`)</div>
+  {% if customers %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle small mb-0">
+      <thead>
+        <tr class="text-muted">
+          <th>Customer</th>
+          <th>Contact</th>
+          <th>Location</th>
+          <th>Orders</th>
+          <th class="text-end">Total Spent</th>
+          <th class="text-end">Profile</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in customers %}
+        <tr>
+          <td class="fw-bold">{{ c.full_name }}</td>
+          <td>
+            <div class="tabular-nums">{{ c.phone_display|default:c.phone }}</div>
+            <div class="text-muted">{{ c.email|default:"—" }}</div>
+          </td>
+          <td>{{ c.delivery_location|default:c.country }}</td>
+          <td class="tabular-nums fw-semibold">{{ c.order_count }}</td>
+          <td class="text-end tabular-nums fw-bold text-plum">{{ c.total_spent_bhd|floatformat:3 }} BHD</td>
+          <td class="text-end">
+            <a href="{% url 'atelier_admin:customer_detail' c.customer_id %}" class="btn btn-sm luna-btn-explore">View</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="small text-muted mb-0">No customer records found.</p>
+  {% endif %}
+</div>
+{% endblock %}

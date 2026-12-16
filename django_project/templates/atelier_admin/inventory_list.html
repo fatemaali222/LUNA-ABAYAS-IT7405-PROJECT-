@@ -1,0 +1,316 @@
+{% extends "atelier_admin/admin_base.html" %}
+
+{% block title %}Inventory & Stock — LUNA Atelier Admin{% endblock %}
+{% block page_heading %}Inventory &amp; Stock Management{% endblock %}
+
+{% block content %}
+<style>
+  .luna-inv-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    border-bottom: 1px solid var(--luna-admin-border);
+    padding-bottom: 0.75rem;
+  }
+  .luna-inv-tab-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--luna-admin-border);
+    background: #ffffff;
+    color: #3a1a26;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .luna-inv-tab-link:hover {
+    background: #f6efe9;
+    color: var(--luna-admin-plum);
+  }
+  .luna-inv-tab-link.is-active {
+    background: var(--luna-admin-plum);
+    border-color: var(--luna-admin-plum);
+    color: #ffffff;
+  }
+  .luna-colour-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1px solid rgba(36, 25, 29, 0.25);
+    flex-shrink: 0;
+    display: inline-block;
+  }
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+
+<!-- Dynamic MongoDB Summary KPI Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <div class="luna-admin-card p-3 h-100">
+      <div class="small text-muted fw-semibold">Total Finished Abaya Stock</div>
+      <div class="luna-kpi-value mt-1">{{ summary.total_finished_abaya_stock }}</div>
+      <div class="small text-muted mt-1">
+        {{ summary.finished_product_count }} published style{{ summary.finished_product_count|pluralize }}
+        {% if summary.unverified_stock_count %} · <span class="text-warning fw-semibold">{{ summary.unverified_stock_count }} unverified</span>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="luna-admin-card p-3 h-100">
+      <div class="small text-muted fw-semibold">Shila Colours Tracked</div>
+      <div class="luna-kpi-value mt-1">{{ summary.shila_count }}</div>
+      <div class="small text-muted mt-1">{{ summary.shila_in_stock_count }} in stock · {{ summary.shila_out_of_stock_count }} out of stock</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="luna-admin-card p-3 h-100">
+      <div class="small text-muted fw-semibold">Low-Stock Shila Colours</div>
+      <div class="luna-kpi-value mt-1 {% if summary.low_stock_materials_count > 0 %}text-warning{% endif %}">{{ summary.low_stock_materials_count }}</div>
+      <div class="small text-muted mt-1">At or below alert threshold</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="luna-admin-card p-3 h-100">
+      <div class="small text-muted fw-semibold">Out-of-Stock Shila Colours</div>
+      <div class="luna-kpi-value mt-1 {% if summary.out_of_stock_materials_count > 0 %}text-danger{% endif %}">{{ summary.out_of_stock_materials_count }}</div>
+      <div class="small text-muted mt-1">Zero remaining stock balance</div>
+    </div>
+  </div>
+</div>
+
+<!-- Dynamic Low-Stock & Out-of-Stock Alerts -->
+{% if summary.out_of_stock_materials or summary.low_stock_materials or summary.finished_out_of_stock or summary.finished_low_stock %}
+<div class="luna-admin-card p-3 mb-4 border-warning-subtle">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <strong class="small text-uppercase" style="letter-spacing: 0.06em; color: var(--luna-admin-plum);">Live Stock Alerts</strong>
+    <span class="small text-muted">Calculated dynamically from configured low-stock thresholds</span>
+  </div>
+  <div class="d-flex flex-column gap-2 small">
+    {% if summary.out_of_stock_materials %}
+    <div>
+      <span class="badge text-bg-danger me-1">Out of Stock Shilas</span>
+      {% for m in summary.out_of_stock_materials %}
+      <a href="{% url 'atelier_admin:inventory' %}?tab=shila&amp;mstatus=out_of_stock" class="text-decoration-none text-dark fw-semibold me-2">{{ m.name }} ({{ m.quantity_display }})</a>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if summary.low_stock_materials %}
+    <div>
+      <span class="badge text-bg-warning text-dark me-1">Low-Stock Shilas</span>
+      {% for m in summary.low_stock_materials %}
+      <a href="{% url 'atelier_admin:inventory' %}?tab=shila&amp;mstatus=low_stock" class="text-decoration-none text-dark fw-semibold me-2">{{ m.name }} ({{ m.quantity_display }} / ≤ {{ m.threshold_display }})</a>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if summary.finished_out_of_stock %}
+    <div>
+      <span class="badge text-bg-danger me-1">Out of Stock Abayas</span>
+      {% for p in summary.finished_out_of_stock %}
+      <a href="{% url 'atelier_admin:inventory' %}?tab=finished&amp;stock=out_of_stock" class="text-decoration-none text-dark fw-semibold me-2">{{ p.name }} (0 pcs)</a>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if summary.finished_low_stock %}
+    <div>
+      <span class="badge text-bg-warning text-dark me-1">Low-Stock Abayas</span>
+      {% for p in summary.finished_low_stock %}
+      <a href="{% url 'atelier_admin:inventory' %}?tab=finished&amp;stock=low_stock" class="text-decoration-none text-dark fw-semibold me-2">{{ p.name }} ({{ p.stock_quantity }} pcs)</a>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if summary.material_conflicts %}
+    <div>
+      <span class="badge text-bg-warning text-dark me-1">Duplicate Balance Review Required ({{ summary.material_conflicts_count }})</span>
+      {% for c in summary.material_conflicts %}
+      <a href="{% url 'atelier_admin:inventory' %}?tab=shila" class="text-decoration-none text-dark fw-semibold me-2">{{ c.name }} ({{ c.quantity_display }})</a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Inventory Sections Navigation Tabs -->
+<nav class="luna-inv-tabs mb-4" aria-label="Inventory sections">
+  <a href="{% url 'atelier_admin:inventory' %}?tab=finished" class="luna-inv-tab-link {% if active_tab == 'finished' %}is-active{% endif %}">
+    <span>Finished Abayas</span>
+    <span class="badge {% if active_tab == 'finished' %}text-bg-light text-dark{% else %}text-bg-secondary{% endif %}">{{ summary.finished_product_count }}</span>
+  </a>
+  <a href="{% url 'atelier_admin:inventory' %}?tab=shila" class="luna-inv-tab-link {% if active_tab == 'shila' %}is-active{% endif %}">
+    <span>Shila Inventory</span>
+    <span class="badge {% if active_tab == 'shila' %}text-bg-light text-dark{% else %}text-bg-secondary{% endif %}">{{ summary.shila_count }}</span>
+  </a>
+  <a href="{% url 'atelier_admin:inventory' %}?tab=movements" class="luna-inv-tab-link {% if active_tab == 'movements' %}is-active{% endif %}">
+    <span>Stock Purchases &amp; Movements</span>
+  </a>
+</nav>
+
+{% if active_tab == 'finished' %}
+  {% include "atelier_admin/partials/inventory_tab_finished.html" %}
+{% elif active_tab == 'shila' %}
+  {% include "atelier_admin/partials/inventory_tab_shila.html" %}
+{% elif active_tab == 'movements' %}
+  {% include "atelier_admin/partials/inventory_tab_movements.html" %}
+{% endif %}
+
+<!-- Modal: Compact Shila Stock & Threshold Adjustment -->
+<div class="modal fade" id="materialAdjustModal" tabindex="-1" aria-labelledby="materialAdjustModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width: 420px;">
+    <form method="post" id="materialAdjustForm" class="modal-content">
+      {% csrf_token %}
+      <input type="hidden" name="return_tab" id="adjReturnTab" value="shila" />
+      <input type="hidden" name="submission_token" id="adjSubmissionToken" value="{{ submission_token }}" />
+      <div class="modal-header">
+        <h5 class="modal-title h6 fw-bold" id="materialAdjustModalTitle">Adjust Shila Stock</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body small">
+        <div class="bg-light border rounded px-3 py-2 mb-3 d-flex align-items-center justify-content-between gap-2">
+          <div class="d-flex align-items-center gap-2">
+            <span class="luna-colour-dot" id="adjColourDot" aria-hidden="true"></span>
+            <span class="fw-bold" id="adjMaterialName"></span>
+          </div>
+          <div class="text-end text-nowrap">
+            <div class="text-muted" style="font-size: 0.74rem;">Current Stock</div>
+            <strong class="tabular-nums" id="adjCurrentStock"></strong>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold d-block mb-1">Adjustment Direction</label>
+          <div class="btn-group w-100" role="group" aria-label="Adjustment direction">
+            <input type="radio" class="btn-check" name="direction" id="adjDirIncrease" value="increase" checked />
+            <label class="btn btn-sm btn-outline-success" for="adjDirIncrease">Increase Stock</label>
+            <input type="radio" class="btn-check" name="direction" id="adjDirDecrease" value="decrease" />
+            <label class="btn btn-sm btn-outline-danger" for="adjDirDecrease">Decrease Stock</label>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="adjQtyInput" class="form-label fw-semibold mb-1">Quantity (Metres) *</label>
+          <input type="number" id="adjQtyInput" name="quantity" required min="0" max="1000000" step="0.001" value="0" class="form-control form-control-sm tabular-nums" placeholder="0" />
+        </div>
+
+        <div class="mb-0">
+          <label for="adjThresholdInput" class="form-label fw-semibold mb-1">Low-Stock Threshold (Metres) *</label>
+          <input type="number" id="adjThresholdInput" name="low_stock_threshold" required min="0" max="1000000" step="0.001" class="form-control form-control-sm tabular-nums" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-sm luna-btn-plum" id="adjSubmitBtn">Apply Adjustment</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal 4: Finished Abaya Low-Stock Threshold -->
+<div class="modal fade" id="finishedThresholdModal" tabindex="-1" aria-labelledby="finishedThresholdModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <form method="post" id="finishedThresholdForm" class="modal-content">
+      {% csrf_token %}
+      <div class="modal-header">
+        <h5 class="modal-title h6 fw-bold" id="finishedThresholdModalTitle">Low-Stock Alert Threshold</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body small">
+        <div class="fw-bold mb-1" id="finThreshName"></div>
+        <div class="text-muted mb-3">Current stock: <strong id="finThreshStock"></strong> (unchanged)</div>
+        <label for="finThreshInput" class="form-label fw-semibold mb-1">Alert when stock ≤ (pcs) *</label>
+        <input type="number" id="finThreshInput" name="low_stock_threshold" required min="0" max="10000" step="1" class="form-control form-control-sm tabular-nums" />
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-sm luna-btn-plum">Save Threshold</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  function generateToken() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      return window.crypto.randomUUID().replace(/-/g, "");
+    }
+    return "tok-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
+  }
+
+  // Shila Compact Adjustment Modal (Stock + Low-Stock Threshold)
+  var adjustModalEl = document.getElementById("materialAdjustModal");
+  var adjustForm = document.getElementById("materialAdjustForm");
+  var adjDirInc = document.getElementById("adjDirIncrease");
+  var adjDirDec = document.getElementById("adjDirDecrease");
+  var adjQty = document.getElementById("adjQtyInput");
+  var adjThreshold = document.getElementById("adjThresholdInput");
+  var adjColourDot = document.getElementById("adjColourDot");
+  var adjSubmitBtn = document.getElementById("adjSubmitBtn");
+  var adjCurrentStockNum = 0;
+
+  function clearQtyValidity() {
+    if (adjQty) adjQty.setCustomValidity("");
+  }
+
+  if (adjDirInc && adjDirDec && adjQty) {
+    adjDirInc.addEventListener("change", clearQtyValidity);
+    adjDirDec.addEventListener("change", clearQtyValidity);
+    adjQty.addEventListener("input", clearQtyValidity);
+  }
+
+  if (adjustForm) {
+    adjustForm.addEventListener("submit", function (e) {
+      var q = parseFloat(adjQty.value || "0");
+      if (adjDirDec && adjDirDec.checked && !isNaN(q) && q > adjCurrentStockNum) {
+        adjQty.setCustomValidity("Cannot decrease stock below 0 m (available: " + adjCurrentStockNum + " m).");
+        adjQty.reportValidity();
+        e.preventDefault();
+        return;
+      }
+      adjQty.setCustomValidity("");
+      if (adjSubmitBtn) adjSubmitBtn.disabled = true;
+    });
+  }
+
+  document.querySelectorAll(".js-open-adjust-modal").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      adjustForm.action = btn.dataset.action || "";
+      document.getElementById("adjReturnTab").value = btn.dataset.tab || "shila";
+      document.getElementById("adjSubmissionToken").value = generateToken();
+      document.getElementById("adjMaterialName").textContent = btn.dataset.name || "";
+      document.getElementById("adjCurrentStock").textContent = btn.dataset.stock || "0 m";
+      if (adjColourDot) {
+        adjColourDot.style.backgroundColor = btn.dataset.colourHex || "#24191d";
+      }
+      adjCurrentStockNum = parseFloat(btn.dataset.stockNum || "0") || 0;
+      adjDirInc.checked = true;
+      adjQty.value = "0";
+      adjQty.setCustomValidity("");
+      if (adjThreshold) {
+        adjThreshold.value = btn.dataset.threshold || "0";
+      }
+      if (adjSubmitBtn) adjSubmitBtn.disabled = false;
+      bootstrap.Modal.getOrCreateInstance(adjustModalEl).show();
+    });
+  });
+
+  // Finished Abaya Threshold Modal
+  var finThreshModalEl = document.getElementById("finishedThresholdModal");
+  var finThreshForm = document.getElementById("finishedThresholdForm");
+  document.querySelectorAll(".js-open-finished-threshold-modal").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      finThreshForm.action = btn.dataset.action || "";
+      document.getElementById("finThreshName").textContent = btn.dataset.name || "";
+      document.getElementById("finThreshStock").textContent = (btn.dataset.stock || "0") + " pcs";
+      document.getElementById("finThreshInput").value = btn.dataset.threshold || "5";
+      bootstrap.Modal.getOrCreateInstance(finThreshModalEl).show();
+    });
+  });
+
+})();
+</script>
+{% endblock %}

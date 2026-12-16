@@ -1,0 +1,124 @@
+{% extends "atelier_admin/admin_base.html" %}
+
+{% block title %}{{ category.name.en }} — Categories — LUNA Atelier Admin{% endblock %}
+{% block page_heading %}Category: {{ category.name.en }}{% endblock %}
+
+{% block content %}
+<div class="luna-admin-card p-3 p-md-4 mb-4">
+  <div class="row g-3 align-items-center">
+    {% if category.image %}
+    <div class="col-12 col-md-3">
+      <img src="{{ category.image }}" alt="{{ category.name.en }}" class="img-fluid rounded border" style="width: 100%; max-height: 150px; object-fit: cover;" />
+    </div>
+    {% endif %}
+    <div class="col-12 {% if category.image %}col-md-9{% endif %}">
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <span class="badge {% if category.is_active %}text-bg-success{% else %}text-bg-secondary{% endif %}">
+          {% if category.is_active %}Active{% else %}Inactive{% endif %}
+        </span>
+        <span class="badge text-bg-light border text-dark"><code>{{ category.slug }}</code></span>
+      </div>
+      {% if category.description.en %}
+      <p class="small text-muted mb-3">{{ category.description.en }}</p>
+      {% endif %}
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'atelier_admin:category_edit' category.slug %}" class="btn btn-sm luna-btn-plum">Edit Category Details</a>
+        <a href="{% url 'atelier_admin:categories' %}" class="btn btn-sm btn-outline-secondary">← Back to Categories</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Assign Existing Abaya into this Category -->
+<div class="luna-admin-card p-3 p-md-4 mb-4">
+  <h2 class="h6 fw-bold mb-2">Assign Existing Abaya to {{ category.name.en }}</h2>
+  {% if assignable_products %}
+  <form method="post" action="{% url 'atelier_admin:category_assign_product' category.slug %}" class="row g-2 align-items-end">
+    {% csrf_token %}
+    <input type="hidden" name="target_category_slug" value="{{ category.slug }}" />
+    <div class="col-12 col-md-8">
+      <label class="form-label small fw-semibold mb-1">Select Existing Abaya</label>
+      <select name="product_slug" class="form-select form-select-sm" required>
+        <option value="">— Choose an abaya to assign —</option>
+        {% for prod in assignable_products %}
+        <option value="{{ prod.slug }}">
+          {{ prod.name.en }} (Current Category: {{ prod.category_name }} · Collection: {{ prod.collection_name }})
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-md-4">
+      <button type="submit" class="btn btn-sm luna-btn-plum w-100">Assign to Category</button>
+    </div>
+  </form>
+  {% else %}
+  <p class="small text-muted mb-0">All existing abayas in the catalogue are already assigned to this category.</p>
+  {% endif %}
+</div>
+
+<!-- Abayas Assigned to this Category -->
+<div class="luna-admin-card p-3 p-md-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h2 class="h6 fw-bold mb-0">Assigned Abayas ({{ assigned_products|length }})</h2>
+      <span class="small text-muted">Published abayas always require a valid category — reassign an abaya directly to another category below.</span>
+    </div>
+  </div>
+
+  {% if assigned_products %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle small mb-0">
+      <thead>
+        <tr class="text-muted">
+          <th>Abaya</th>
+          <th>Collection</th>
+          <th>Price</th>
+          <th>Stock</th>
+          <th>Reassign Category</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for prod in assigned_products %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              {% if prod.images.0 %}
+              <img src="{{ prod.images.0 }}" alt="{{ prod.name.en }}" class="luna-thumb-sm" />
+              {% endif %}
+              <div>
+                <div class="fw-bold">{{ prod.name.en }}</div>
+                <div class="text-muted">{{ prod.material }} · {{ prod.style }}</div>
+              </div>
+            </div>
+          </td>
+          <td>{{ prod.collection_name }}</td>
+          <td class="fw-bold tabular-nums">{{ prod.price_bhd|floatformat:3 }} BHD</td>
+          <td class="tabular-nums">{{ prod.stock_quantity }} pcs</td>
+          <td>
+            <form method="post" action="{% url 'atelier_admin:category_assign_product' category.slug %}" class="d-flex gap-1 m-0">
+              {% csrf_token %}
+              <input type="hidden" name="product_slug" value="{{ prod.slug }}" />
+              <select name="target_category_slug" class="form-select form-select-sm" style="max-width: 210px;">
+                {% for other in all_categories %}
+                {% if other.slug != category.slug %}
+                <option value="{{ other.slug }}">{{ other.name.en }}</option>
+                {% endif %}
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-sm btn-outline-secondary">Reassign</button>
+            </form>
+          </td>
+          <td class="text-end">
+            <a href="{% url 'atelier_admin:product_edit' prod.slug %}" class="btn btn-sm luna-btn-explore">Edit</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="small text-muted mb-0">No abayas are currently assigned to this category.</p>
+  {% endif %}
+</div>
+{% endblock %}

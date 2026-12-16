@@ -1,0 +1,11 @@
+{
+  "name": "luna-abayas",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Minimal AI Studio workspace manifest only — LUNA ABAYAS runs natively on Python/Django + MongoDB inside django_project/. Remove only after exporting from AI Studio.",
+  "scripts": {
+    "dev": "node -e \"require('http').createServer((req,res)=>{res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8'});res.end('LUNA ABAYAS runs natively via Django inside django_project/ (python manage.py runserver 127.0.0.1:8000).');}).listen(3000,'0.0.0.0')\"",
+    "build": "node -e \"console.log('LUNA ABAYAS is a pure Django + MongoDB project inside django_project/; no Node build required.')\"",
+    "lint": "node -e \"console.log('LUNA ABAYAS is a pure Django + MongoDB project inside django_project/; no Node lint required.')\""
+  }
+}

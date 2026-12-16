@@ -1,0 +1,238 @@
+{% if catalogue_audit %}
+<div class="luna-admin-card p-3 mb-4 {% if catalogue_audit.flagged_count > 0 or catalogue_audit.unverified_stock_count > 0 %}border-warning{% endif %}">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+    <div>
+      <strong style="color: var(--luna-admin-plum);">Catalogue Assignment Audit:</strong>
+      <span class="ms-1"><strong>{{ catalogue_audit.total_products }}</strong> total abayas</span>
+      <span class="text-muted mx-1">·</span>
+      <span class="text-success fw-semibold">{{ catalogue_audit.complete_count }} complete</span>
+      {% if catalogue_audit.unverified_stock_count > 0 %}
+      <span class="text-muted mx-1">·</span>
+      <a href="{% url 'atelier_admin:inventory' %}?tab=finished&amp;stock=unverified" class="badge text-bg-warning text-dark text-decoration-none">
+        {{ catalogue_audit.unverified_stock_count }} Unverified Stock
+      </a>
+      {% endif %}
+      {% if catalogue_audit.flagged_count > 0 %}
+      <span class="text-muted mx-1">·</span>
+      <a href="{% url 'atelier_admin:inventory' %}?tab=finished&amp;review=1" class="badge text-bg-warning text-dark text-decoration-none">
+        {{ catalogue_audit.flagged_count }} Needs Admin Review
+      </a>
+      {% else %}
+      <span class="text-muted mx-1">·</span>
+      <span class="badge text-bg-success">0 Needs Review</span>
+      {% endif %}
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <form method="post" action="{% url 'atelier_admin:connect_catalogue' %}" class="m-0">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm luna-btn-explore">Connect Existing Abayas</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="luna-admin-card p-3 p-md-4 mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <input type="hidden" name="tab" value="finished" />
+    <div class="col-12 col-md-3">
+      <label class="form-label small fw-semibold mb-1">Search Finished Abayas</label>
+      <input type="search" name="q" value="{{ search }}" class="form-control form-control-sm" placeholder="Abaya name, slug, fabric, or style..." />
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small fw-semibold mb-1">Collection</label>
+      <select name="collection" class="form-select form-select-sm">
+        <option value="">All Collections</option>
+        {% for col in collections %}
+        <option value="{{ col.slug }}" {% if selected_collection == col.slug %}selected{% endif %}>{{ col.name.en }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small fw-semibold mb-1">Category</label>
+      <select name="category" class="form-select form-select-sm">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+        <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>{{ cat.name.en }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small fw-semibold mb-1">Stock Status</label>
+      <select name="stock" class="form-select form-select-sm">
+        <option value="all" {% if selected_stock == 'all' %}selected{% endif %}>All Levels</option>
+        <option value="in_stock" {% if selected_stock == 'in_stock' %}selected{% endif %}>In Stock</option>
+        <option value="low_stock" {% if selected_stock == 'low_stock' %}selected{% endif %}>Low Stock</option>
+        <option value="out_of_stock" {% if selected_stock == 'out_of_stock' %}selected{% endif %}>Sold Out (0 pcs)</option>
+        <option value="unverified" {% if selected_stock == 'unverified' %}selected{% endif %}>Unverified Stock</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-1">
+      <label class="form-label small fw-semibold mb-1">Audit</label>
+      <select name="review" class="form-select form-select-sm">
+        <option value="" {% if not review_only %}selected{% endif %}>All</option>
+        <option value="1" {% if review_only %}selected{% endif %}>Review</option>
+      </select>
+    </div>
+    <div class="col-12 col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-sm luna-btn-plum flex-fill">Apply</button>
+      <a href="{% url 'atelier_admin:inventory' %}?tab=finished" class="btn btn-sm btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="luna-admin-card p-3 p-md-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h2 class="h6 fw-bold mb-0">Finished Abayas Inventory</h2>
+      <span class="small text-muted">{{ products|length }} finished abaya{{ products|length|pluralize }} · Ready-to-wear stock and per-variant low-stock alert thresholds are tracked strictly by Colour &amp; Gulf Size — use Edit to manage</span>
+    </div>
+    <a href="{% url 'atelier_admin:product_create' %}" class="btn btn-sm luna-btn-plum">+ Add New Abaya</a>
+  </div>
+
+  {% if products %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle small mb-0">
+      <thead>
+        <tr class="text-muted">
+          <th>Abaya</th>
+          <th>Collection &amp; Category</th>
+          <th>Price</th>
+          <th>Status</th>
+          <th>Available Stock</th>
+          <th>Alert Threshold</th>
+          <th class="text-end">Stock &amp; Product Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for prod in products %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              {% if prod.images.0 %}
+              <img src="{{ prod.images.0 }}" alt="{{ prod.name.en }}" class="luna-thumb-sm" />
+              {% endif %}
+              <div>
+                <div class="fw-bold d-flex align-items-center gap-1 flex-wrap">
+                  <span>{{ prod.name.en }}</span>
+                  {% if prod.is_published == False %}
+                  <span class="badge text-bg-secondary">Hidden</span>
+                  {% else %}
+                  <span class="badge text-bg-light border text-dark">Published</span>
+                  {% endif %}
+                  {% if prod.is_best_seller %}
+                  <span class="badge" style="background-color: #502636; color: #fff;">Best Seller</span>
+                  {% endif %}
+                  {% if prod.is_new_arrival %}
+                  <span class="badge text-bg-info text-dark">New Arrival</span>
+                  {% endif %}
+                  {% if prod.needs_admin_review %}
+                  <span class="badge text-bg-warning text-dark" title="{{ prod.review_reasons|join:', ' }}">Needs Review</span>
+                  {% endif %}
+                </div>
+                <div class="text-muted">{{ prod.material }} · {{ prod.style }}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="fw-semibold">{{ prod.collection_name }}</div>
+            <div class="text-muted" style="font-size: 0.78rem;">Category: {{ prod.category_name }}</div>
+          </td>
+          <td class="fw-bold tabular-nums">{{ prod.price_bhd|floatformat:3 }} BHD</td>
+          <td>
+            {% if prod.stock_unverified %}
+            <span class="badge text-bg-warning text-dark">Unverified Stock</span>
+            {% elif prod.stock_status == 'out_of_stock' %}
+            <span class="badge text-bg-danger">SOLD OUT</span>
+            {% elif prod.stock_status == 'low_stock' %}
+            <span class="badge text-bg-warning text-dark">Low Stock</span>
+            {% else %}
+            <span class="badge text-bg-success">In Stock</span>
+            {% endif %}
+          </td>
+          <td class="fw-bold tabular-nums">
+            {% if prod.stock_unverified %}
+            <div class="text-warning-emphasis">Unverified</div>
+            {% else %}
+            <div>{{ prod.stock_quantity }} pcs</div>
+            {% endif %}
+            {% if prod.variant_count %}
+            <div class="text-muted fw-normal" style="font-size: 0.74rem;">
+              {{ prod.variant_count }} variant{{ prod.variant_count|pluralize }}
+              {% if prod.out_of_stock_variant_count %} · <span class="text-danger">{{ prod.out_of_stock_variant_count }} sold out</span>{% endif %}
+              {% if prod.low_stock_variant_count %} · <span class="text-warning">{{ prod.low_stock_variant_count }} low</span>{% endif %}
+            </div>
+            {% endif %}
+          </td>
+          <td class="text-muted tabular-nums">{{ prod.variant_threshold_summary|default:"≤ 5 / variant" }}</td>
+          <td class="text-end">
+            <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+              <a href="{% url 'atelier_admin:product_edit' prod.slug %}" class="btn btn-sm luna-btn-plum">Edit</a>
+              <form method="post" action="{% url 'atelier_admin:product_toggle_published' prod.slug %}" class="m-0">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-secondary">
+                  {% if prod.is_published == False %}Publish{% else %}Hide{% endif %}
+                </button>
+              </form>
+              <form method="post" action="{% url 'atelier_admin:product_delete' prod.slug %}" class="m-0" onsubmit="return confirm('Archive or delete {{ prod.name.en|escapejs }}? Products in historical orders are archived safely.');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="small text-muted mb-0">No finished abayas match your search criteria.</p>
+  {% endif %}
+</div>
+
+<div class="luna-admin-card p-3 p-md-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h2 class="h6 fw-bold mb-0">Recent Finished Abaya Stock Movements</h2>
+      <span class="small text-muted">Audit history of incoming production batches, manual adjustments, order deductions, and restorations</span>
+    </div>
+    <a href="{% url 'atelier_admin:inventory' %}?tab=movements&amp;scope=finished" class="btn btn-sm luna-btn-explore">View Full Movement Ledger</a>
+  </div>
+
+  {% if finished_logs %}
+  <div class="table-responsive">
+    <table class="table table-sm align-middle small mb-0">
+      <thead>
+        <tr class="text-muted">
+          <th>Date &amp; Time</th>
+          <th>Abaya</th>
+          <th>Change</th>
+          <th>Balance</th>
+          <th>Reason / Notes</th>
+          <th>Administrator</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in finished_logs|slice:":15" %}
+        <tr>
+          <td class="text-muted text-nowrap">{{ log.created_at|date:"d M Y, h:i A" }}</td>
+          <td class="fw-semibold">{{ log.product_name }}</td>
+          <td class="tabular-nums fw-bold {% if log.delta > 0 %}text-success{% elif log.delta < 0 %}text-danger{% endif %}">
+            {% if log.delta > 0 %}+{% endif %}{{ log.delta }} pcs
+          </td>
+          <td class="tabular-nums text-muted">{{ log.previous_stock }} → <strong class="text-dark">{{ log.new_stock }}</strong> pcs</td>
+          <td>
+            <div>{{ log.reason }}</div>
+            {% if log.notes %}<div class="text-muted">{{ log.notes }}</div>{% endif %}
+            {% if log.order_number %}<div class="text-muted">Order {{ log.order_number }}</div>{% endif %}
+          </td>
+          <td>{{ log.actor|default:"System" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="small text-muted mb-0">No finished-abaya stock movements have been recorded yet.</p>
+  {% endif %}
+</div>

@@ -1,0 +1,2459 @@
+/* Synced with LUNA Abayas storefront, Category browsing, Wishlist, Full-Page Cart, and Personal Center */
+:root {
+  /* Centralized LUNA Brand Colour System */
+  --luna-primary: #502636;
+  --luna-primary-hover: #3f1d2a;
+  --luna-primary-light: #805665;
+  --luna-blush: #f3eaed;
+  --luna-off-white: #faf8f7;
+  --luna-text-main: #292326;
+  --luna-text-secondary: #786d72;
+  --luna-white: #ffffff;
+
+  /* Semantic Aliases */
+  --luna-plum: var(--luna-primary);
+  --luna-plum-dark: var(--luna-primary-hover);
+  --luna-plum-light: var(--luna-primary-light);
+  --luna-card-beige: #f3eeec;
+  --luna-banner-cream: var(--luna-blush);
+  --luna-hero-cream: #e8dce0;
+  --luna-ink: var(--luna-text-main);
+  --luna-hero-ink: var(--luna-text-main);
+  --luna-muted: var(--luna-text-secondary);
+  --luna-border: rgba(80, 38, 54, 0.12);
+}
+
+.luna-body { background-color: var(--luna-white); color: var(--luna-ink); }
+.luna-main { min-height: 68vh; }
+.text-plum { color: var(--luna-plum); }
+.tabular-nums { font-variant-numeric: tabular-nums; }
+.luna-topbar, .luna-footer { background-color: var(--luna-plum); color: var(--luna-white); }
+.luna-footer { padding-bottom: 5.5rem; }
+.luna-header-brand { color: var(--luna-white); font-weight: 600; letter-spacing: 0.2em; }
+.luna-delivery-pill { background: transparent; border: 1px solid rgba(255,255,255,0.34); border-radius: 999px; color: #fff; padding: 0.3rem 0.95rem; text-align: left; }
+.luna-search-circle { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.36); color: #fff; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.luna-header-badge { position: absolute; top: -4px; right: -4px; background: #fff; color: var(--luna-plum); font-size: 0.62rem; font-weight: 700; min-width: 16px; height: 16px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; }
+
+.luna-btn-plum { background-color: var(--luna-plum); color: #fff; border: 1px solid var(--luna-plum); border-radius: 999px; font-weight: 600; }
+.luna-btn-plum:hover { background-color: var(--luna-plum-dark); color: #fff; }
+.luna-btn-explore { border: 1.4px solid var(--luna-plum); color: var(--luna-plum); border-radius: 999px; font-weight: 600; background: #fff; }
+.luna-btn-explore:hover { background-color: var(--luna-plum); color: #fff; }
+
+.luna-product-frame { aspect-ratio: 1 / 1; border-radius: 12px; background-color: var(--luna-card-beige); overflow: hidden; position: relative; }
+.luna-product-img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+.luna-card-badge { position: absolute; top: 8px; left: 8px; z-index: 2; padding: 0.2rem 0.55rem; border-radius: 999px; background: var(--luna-plum); color: #fff; font-size: 0.68rem; font-weight: 600; }
+.luna-card-badge.is-out { background: #3f3834; }
+.luna-card-wishlist-btn { position: absolute; top: 8px; right: 8px; z-index: 2; width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(20,18,17,0.12); background: rgba(255,255,255,0.92); color: var(--luna-ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.luna-card-wishlist-btn.is-saved { color: var(--luna-plum); border-color: var(--luna-plum); }
+.luna-product-price { color: var(--luna-plum); font-weight: 700; }
+.luna-swatch-stack { position: absolute; bottom: 8px; right: 8px; display: flex; flex-direction: column; gap: 3px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,0.86); }
+.luna-swatch-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.16); }
+
+/* Category Layout with Collapsible Narrow Filter Sidebar */
+.luna-cat-layout { display: block; }
+.luna-cat-main { min-width: 0; }
+@media (min-width: 992px) {
+  .luna-cat-layout { display: flex; align-items: flex-start; gap: 1.4rem; }
+  .luna-cat-main { flex: 1 1 auto; min-width: 0; }
+  .luna-cat-sidebar { flex: 0 0 220px; width: 220px; }
+}
+.luna-filter-panel { border: 1px solid var(--luna-border); border-radius: 12px; padding: 0.85rem 0.9rem; background: #faf8f7; }
+.luna-filter-group { border-bottom: 1px solid var(--luna-border); padding-bottom: 0.75rem; margin-bottom: 0.75rem; }
+.luna-filter-group:last-child { border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }
+
+/* Full-Page Cart & SHEIN-Inspired Account Center */
+.luna-cart-list-card, .luna-summary-card, .luna-empty-card { border: 1px solid var(--luna-border); border-radius: 14px; background: #fff; padding: 1.25rem; }
+.luna-summary-card { background: #faf8f7; }
+.luna-cart-row { display: flex; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--luna-border); align-items: flex-start; }
+.luna-cart-row:last-child { padding-bottom: 0; border-bottom: 0; }
+.luna-cart-thumb { width: 96px; height: 96px; flex-shrink: 0; border-radius: 10px; background: var(--luna-card-beige); overflow: hidden; }
+.luna-cart-thumb img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+.luna-cart-spec-badge { display: inline-block; font-size: 0.72rem; padding: 0.14rem 0.5rem; border-radius: 6px; background: var(--luna-banner-cream); border: 1px solid rgba(80, 38, 54, 0.14); }
+
+.luna-account-sidebar { border: 1px solid var(--luna-border); border-radius: 14px; background: #faf8f7; padding: 1rem; }
+.luna-account-avatar { width: 42px; height: 42px; border-radius: 50%; background: var(--luna-plum); color: #fff; font-size: 0.85rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.luna-acc-group { border-bottom: 1px solid var(--luna-border); padding-bottom: 0.65rem; margin-bottom: 0.65rem; }
+.luna-acc-group-btn { width: 100%; border: 0; background: transparent; padding: 0.25rem 0; display: flex; align-items: center; justify-content: space-between; font-size: 0.84rem; font-weight: 700; color: var(--luna-ink); text-align: left; }
+.luna-acc-nav-link { display: block; width: 100%; text-align: left; padding: 0.38rem 0.65rem; border-radius: 8px; font-size: 0.82rem; color: var(--luna-muted); text-decoration: none; border: 0; background: transparent; }
+.luna-acc-nav-link:hover { background: rgba(80, 38, 54, 0.06); color: var(--luna-ink); }
+.luna-acc-nav-link.is-active { background: var(--luna-banner-cream); color: var(--luna-plum); font-weight: 600; }
+.luna-track-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+.luna-track-step { text-align: center; position: relative; padding: 0 0.25rem; }
+.luna-track-step:not(:last-child)::after { content: ""; position: absolute; top: 12px; left: 50%; width: 100%; height: 2px; background-color: rgba(20, 18, 17, 0.16); z-index: 1; }
+[dir="rtl"] .luna-track-step:not(:last-child)::after { left: auto; right: 50%; }
+.luna-track-step.is-line-done:not(:last-child)::after, .luna-track-step.is-done:has(+ .luna-track-step.is-done):not(:last-child)::after { background-color: var(--luna-plum); }
+.luna-track-dot { position: relative; z-index: 2; width: 26px; height: 26px; border-radius: 50%; margin: 0 auto 0.35rem; border: 2px solid var(--luna-border); background: #fff; color: var(--luna-muted); font-size: 0.72rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.luna-track-step.is-done .luna-track-dot { border-color: var(--luna-plum); background: var(--luna-plum); color: #fff; }
+
+/* Floating Bottom Bar */
+.luna-bottom-nav { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; background: rgba(243, 234, 237, 0.94); backdrop-filter: blur(10px); border-radius: 999px; padding: 5px; gap: 4px; width: min(92vw, 560px); z-index: 1030; box-shadow: 0 8px 24px rgba(34, 12, 24, 0.22); }
+.luna-bottom-tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: #4b3842; font-size: 0.72rem; font-weight: 500; padding: 0.42rem 0.6rem; border-radius: 999px; }
+.luna-bottom-tab.is-active { background: #fff; color: var(--luna-plum); font-weight: 600; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+.luna-cart-dot { position: absolute; top: -5px; right: -8px; background: var(--luna-plum); color: #fff; font-size: 0.62rem; font-weight: 700; min-width: 15px; height: 15px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; }
+
+/* Auth Cards (Login, Sign Up, 6-Digit Demo OTP) & Lola-Inspired Grouped Account Menu */
+.luna-auth-wrap { min-height: 70vh; display: flex; align-items: center; justify-content: center; padding: 2rem 1rem 5.5rem; }
+.luna-auth-card { width: 100%; max-width: 540px; border-radius: 24px; overflow: hidden; background: #fff; border: 1px solid rgba(80, 38, 54,0.12); box-shadow: 0 22px 54px rgba(50, 21, 32,0.12); }
+.luna-auth-top { position: relative; background: linear-gradient(155deg, #faf8f7 0%, #f3eaed 55%, #e6d6dc 100%); padding: 2.2rem 2.2rem 4rem; }
+.luna-auth-top::after { content: ""; position: absolute; left: -2%; right: -2%; bottom: -1px; height: 34px; background: #fff; transform: rotate(-1.6deg); }
+.luna-auth-back { width: 38px; height: 38px; border-radius: 50%; border: 0; background: #fff; color: var(--luna-plum); display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(50, 21, 32,0.12); text-decoration: none; }
+.luna-auth-field-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.55rem 0; border-bottom: 1px solid rgba(80, 38, 54,0.24); }
+.luna-auth-underline-input { width: 100%; border: 0; background: transparent; outline: none; font-size: 0.96rem; color: var(--luna-ink); }
+.luna-auth-cta-row { position: relative; z-index: 2; margin-top: -28px; padding: 0 2.2rem; display: flex; justify-content: flex-end; }
+.luna-auth-pill-btn { background: var(--luna-plum); color: #fff; border: 0; border-radius: 999px; padding: 0.68rem 1.75rem; font-size: 0.92rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.6rem; box-shadow: 0 10px 24px rgba(80, 38, 54,0.26); }
+.luna-auth-bottom { background: #fff; padding: 1.5rem 2rem 2rem; text-align: center; }
+.luna-otp-boxes { display: flex; align-items: center; justify-content: center; gap: 0.6rem; direction: ltr; }
+.luna-otp-digit { width: 46px; height: 46px; border-radius: 50%; border: 1.6px solid rgba(80, 38, 54,0.24); background: #fff; text-align: center; font-size: 1.15rem; font-weight: 700; outline: none; }
+.luna-otp-digit:focus { border-color: var(--luna-plum); box-shadow: 0 0 0 3px rgba(80, 38, 54,0.16); }
+.luna-dev-otp-pill { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.9rem; border-radius: 999px; background: rgba(255,255,255,0.88); border: 1px solid rgba(80, 38, 54,0.2); color: var(--luna-plum); font-size: 0.78rem; font-weight: 600; }
+.luna-acc-menu-group { border: 1px solid var(--luna-border); border-radius: 16px; background: #fff; overflow: hidden; margin-bottom: 0.9rem; }
+.luna-acc-menu-row { width: 100%; border: 0; background: transparent; padding: 0.85rem 1.05rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; text-align: left; color: var(--luna-ink); font-size: 0.88rem; font-weight: 500; border-bottom: 1px solid rgba(20,18,17,0.07); text-decoration: none; }
+.luna-acc-menu-row:last-child { border-bottom: 0; }
+.luna-acc-menu-row.is-active { background: var(--luna-banner-cream); color: var(--luna-plum); font-weight: 600; }
+.luna-acc-menu-row.is-danger { color: #b5343c; }
+.luna-wallet-header { background: linear-gradient(155deg, #b799a5 0%, #9c7987 100%); color: var(--luna-ink); padding: 1.35rem 1.5rem 1.6rem; }
+.luna-wallet-back-btn { width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: var(--luna-plum-dark); display: inline-flex; align-items: center; justify-content: center; }
+.luna-wallet-balance { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; color: var(--luna-ink); }
+.luna-wallet-add-tile { width: 152px; min-height: 82px; border: 1.4px solid rgba(20, 18, 17, 0.24); border-radius: 10px; background: #fff; color: var(--luna-ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; cursor: pointer; }
+.luna-wallet-card-tile { min-width: 185px; min-height: 82px; border: 1px solid rgba(80, 38, 54, 0.2); border-radius: 10px; background: var(--luna-banner-cream); padding: 0.65rem 0.85rem; display: flex; flex-direction: column; justify-content: space-between; }
+.luna-wallet-modal-btn { background: var(--luna-plum); color: #fff; border: 1.4px solid var(--luna-plum); border-radius: 10px; padding: 0.65rem 1rem; font-size: 0.88rem; font-weight: 600; }
+.luna-wallet-modal-btn:disabled { background: rgba(80, 38, 54, 0.35); border-color: rgba(80, 38, 54, 0.25); color: rgba(255, 255, 255, 0.9); cursor: not-allowed; }
+.luna-wallet-modal-btn-outline { background: #fff; color: var(--luna-plum); border: 1.4px solid rgba(80, 38, 54, 0.45); border-radius: 10px; padding: 0.65rem 1rem; font-size: 0.88rem; font-weight: 600; }
+.luna-whatsapp-card { border: 1px solid rgba(37, 211, 102, 0.28); background: linear-gradient(180deg, #f4fbf6 0%, #faf8f7 100%); border-radius: 14px; padding: 1.25rem; }
+.luna-whatsapp-icon-badge { width: 42px; height: 42px; border-radius: 50%; background: #ffffff; border: 1px solid rgba(37, 211, 102, 0.28); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 12px rgba(37, 211, 102, 0.14); }
+.luna-btn-whatsapp { background: #1f9d55; border: 1px solid #1f9d55; color: #fff; border-radius: 999px; font-weight: 600; font-size: 0.92rem; padding: 0.72rem 1.4rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; box-shadow: 0 8px 20px rgba(31, 157, 85, 0.22); transition: background-color 150ms ease, transform 150ms ease; }
+.luna-btn-whatsapp:hover, .luna-btn-whatsapp:focus { background: #188346; border-color: #188346; color: #fff; transform: translateY(-1px); }
+.luna-btn-whatsapp-luxury { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.5rem 1.05rem; border-radius: 999px; background: #ffffff; border: 1.5px solid rgba(37, 211, 102, 0.5); color: var(--luna-ink); font-size: 0.84rem; font-weight: 600; text-decoration: none; cursor: pointer; box-shadow: 0 4px 12px rgba(24, 15, 21, 0.06); transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease, box-shadow 150ms ease; }
+.luna-btn-whatsapp-luxury:hover, .luna-btn-whatsapp-luxury:focus { background: #f3fcf6; border-color: #25d366; color: var(--luna-plum); transform: translateY(-1px); box-shadow: 0 8px 18px rgba(37, 211, 102, 0.16); }
+.luna-btn-whatsapp-luxury.luna-btn-whatsapp-lg { padding: 0.72rem 1.35rem; font-size: 0.92rem; gap: 0.6rem; }
+.luna-wa-logo { display: inline-block; flex-shrink: 0; }
+
+/* LUNA Design Studio & Atelier Admin */
+.luna-studio-stage-card { border: 1px solid var(--luna-border); border-radius: 14px; background: #fff; padding: 1.15rem; }
+@media (min-width: 992px) { #studioPreviewColumn { position: sticky; top: 76px; } }
+.luna-studio-stage { position: relative; width: 100%; aspect-ratio: 3 / 4; border-radius: 12px; background: radial-gradient(circle at 50% 34%, #fbf7f2 0%, #efe7dc 100%); border: 1px solid rgba(80, 38, 54, 0.14); overflow: hidden; user-select: none; }
+.luna-studio-base-host { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.luna-studio-abaya-svg { width: 100%; height: 100%; display: block; }
+.luna-deco-layer { position: absolute; inset: 0; z-index: 4; }
+.luna-deco-item { position: absolute; width: 58px; height: 58px; cursor: grab; touch-action: none; display: flex; align-items: center; justify-content: center; transform-origin: center center; border-radius: 8px; }
+.luna-deco-item-inner { width: 100%; height: 100%; pointer-events: none; display: flex; align-items: center; justify-content: center; }
+.luna-deco-item.is-selected { outline: 1.5px dashed var(--luna-plum); outline-offset: 4px; background: rgba(255,255,255,0.16); }
+.luna-deco-handle-rotate { position: absolute; top: -22px; left: 50%; transform: translateX(-50%); width: 18px; height: 18px; border-radius: 50%; background: var(--luna-plum); color: #fff; border: 1.5px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 10px; cursor: ew-resize; touch-action: none; }
+.luna-deco-handle-resize { position: absolute; right: -9px; bottom: -9px; width: 16px; height: 16px; border-radius: 4px; background: #fff; border: 2px solid var(--luna-plum); cursor: nwse-resize; touch-action: none; }
+.luna-studio-inspector { border: 1px solid rgba(80, 38, 54,0.18); background: #fcfaf7; border-radius: 10px; padding: 0.75rem 0.9rem; }
+.luna-studio-tabs { display: flex; gap: 0.45rem; overflow-x: auto; padding-bottom: 0.45rem; border-bottom: 1px solid var(--luna-border); }
+.luna-studio-tab { border: 1px solid var(--luna-border); background: #faf8f7; color: var(--luna-ink); font-size: 0.8rem; font-weight: 600; padding: 0.48rem 0.88rem; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+.luna-studio-tab.is-active { background: var(--luna-plum); border-color: var(--luna-plum); color: #fff; }
+.luna-studio-option-card { width: 100%; border: 1px solid var(--luna-border); border-radius: 12px; background: #fff; padding: 0.55rem; text-align: left; display: flex; flex-direction: column; gap: 0.45rem; cursor: pointer; }
+.luna-studio-option-card.is-active { border: 2px solid var(--luna-plum); background: #fbf7f3; }
+.luna-studio-option-thumb { width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; background: #f4ece2; overflow: hidden; }
+.luna-studio-option-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.luna-fabric-combo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.85rem; border: 1px solid rgba(80, 38, 54,0.16); border-radius: 12px; background: #fbf7f3; padding: 0.75rem 0.95rem; }
+.luna-combo-swatch-preview { width: 50px; height: 50px; border-radius: 10px; position: relative; overflow: hidden; border: 1.5px solid rgba(20,18,17,0.18); flex-shrink: 0; }
+.luna-swatch-gallery-card { width: 100%; border: 1px solid var(--luna-border); border-radius: 10px; background: #fff; padding: 0.5rem; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 0.35rem; }
+.luna-swatch-gallery-card.is-active { border: 2px solid var(--luna-plum); background: #fbf7f3; }
+.luna-swatch-gallery-chip { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid rgba(20,18,17,0.22); }
+.luna-zone-btn { border: 1px solid var(--luna-border); background: #fff; color: var(--luna-ink); font-size: 0.78rem; font-weight: 600; padding: 0.32rem 0.75rem; border-radius: 999px; white-space: nowrap; }
+.luna-zone-btn.is-active { background: var(--luna-plum); border-color: var(--luna-plum); color: #fff; }
+.luna-unit-toggle { display: inline-flex; border: 1px solid var(--luna-border); border-radius: 999px; padding: 2px; background: #f6f0ea; }
+.luna-unit-btn { border: 0; background: transparent; color: var(--luna-muted); font-size: 0.78rem; font-weight: 700; padding: 0.25rem 0.75rem; border-radius: 999px; }
+.luna-unit-btn.is-active { background: var(--luna-plum); color: #fff; }
+.luna-gulf-size-btn { min-width: 44px; height: 36px; border: 1px solid var(--luna-border); border-radius: 8px; background: #fff; color: var(--luna-ink); font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+.luna-gulf-size-btn.is-active { background: var(--luna-plum); border-color: var(--luna-plum); color: #fff; }
+
+/* View My Abaya Showcase Modal (Shared between Cart & Orders) */
+.luna-cart-thumb.is-viewable, .luna-order-thumb-btn { position: relative; cursor: pointer; padding: 0; border: 1px solid rgba(80, 38, 54, 0.14); transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease; }
+.luna-cart-thumb.is-viewable:hover, .luna-order-thumb-btn:hover { border-color: var(--luna-primary); box-shadow: 0 6px 18px rgba(80, 38, 54, 0.16); transform: translateY(-1px); }
+.luna-thumb-view-cue { position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%) translateY(4px); opacity: 0; pointer-events: none; background: rgba(80, 38, 54, 0.9); color: #fff; font-size: 0.62rem; font-weight: 600; padding: 0.14rem 0.45rem; border-radius: 999px; white-space: nowrap; transition: opacity 160ms ease, transform 160ms ease; }
+.luna-cart-thumb.is-viewable:hover .luna-thumb-view-cue, .luna-order-thumb-btn:hover .luna-thumb-view-cue { opacity: 1; transform: translateX(-50%) translateY(0); }
+.luna-order-thumb-btn { width: 60px; height: 78px; border-radius: 8px; background: var(--luna-off-white); overflow: hidden; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
+.luna-order-thumb-btn img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+.luna-order-item-card { background: var(--luna-off-white); border: 1px solid rgba(80, 38, 54, 0.11); border-radius: 12px; padding: 0.7rem 0.8rem; }
+.luna-item-name-trigger { background: transparent; border: 0; padding: 0; text-align: left; color: var(--luna-text-main); font-weight: 700; cursor: pointer; }
+.luna-item-name-trigger:hover { color: var(--luna-primary); text-decoration: underline; }
+.luna-view-abaya-link { display: inline-flex; align-items: center; gap: 0.3rem; background: var(--luna-blush); color: var(--luna-primary); border: 1px solid rgba(80, 38, 54, 0.18); border-radius: 999px; padding: 0.16rem 0.62rem; font-size: 0.72rem; font-weight: 600; cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
+.luna-view-abaya-link:hover { background: var(--luna-primary); color: #fff; }
+.luna-viewer-dialog { max-width: min(1040px, 95vw); }
+.luna-viewer-content { border: 1px solid rgba(80, 38, 54, 0.14); border-radius: 20px; overflow: hidden; background: #fff; box-shadow: 0 28px 70px rgba(41, 35, 38, 0.24); position: relative; }
+.luna-viewer-close { position: absolute; top: 14px; right: 14px; z-index: 20; width: 36px; height: 36px; border-radius: 50%; background-color: rgba(255, 255, 255, 0.94); border: 1px solid rgba(80, 38, 54, 0.16); }
+.luna-viewer-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr); min-height: 540px; max-height: 86vh; }
+.luna-viewer-stage-col { background: linear-gradient(180deg, var(--luna-off-white) 0%, #f1ebed 100%); display: flex; flex-direction: column; padding: 1rem 1.25rem; border-right: 1px solid rgba(80, 38, 54, 0.09); }
+.luna-viewer-stage-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.65rem; }
+.luna-viewer-stage-pill { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--luna-primary); background: rgba(255,255,255,0.9); border: 1px solid rgba(80, 38, 54, 0.14); border-radius: 999px; padding: 0.22rem 0.7rem; }
+.luna-viewer-zoom-controls { display: inline-flex; align-items: center; gap: 0.25rem; background: rgba(255,255,255,0.94); border: 1px solid rgba(80, 38, 54, 0.14); border-radius: 999px; padding: 0.18rem 0.3rem; }
+.luna-viewer-zoom-btn { width: 26px; height: 26px; border-radius: 999px; border: 0; background: transparent; color: var(--luna-primary); font-weight: 700; cursor: pointer; }
+.luna-viewer-zoom-btn.is-text { width: auto; padding: 0 0.5rem; font-size: 0.7rem; }
+.luna-viewer-zoom-pct { font-size: 0.72rem; font-weight: 600; min-width: 38px; text-align: center; }
+.luna-viewer-viewport { flex: 1 1 auto; overflow: hidden; border-radius: 14px; background: #fff; border: 1px solid rgba(80, 38, 54, 0.08); display: flex; align-items: center; justify-content: center; min-height: 340px; max-height: 58vh; cursor: zoom-in; touch-action: none; user-select: none; }
+.luna-viewer-viewport.is-zoomed { cursor: grab; }
+.luna-viewer-viewport.is-dragging { cursor: grabbing; }
+.luna-viewer-transform-layer { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; will-change: transform; }
+.luna-viewer-transform-layer.is-animated { transition: transform 220ms ease; }
+.luna-viewer-visual-host { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 0.5rem; }
+.luna-viewer-photo-img { width: 100%; height: 100%; max-height: 56vh; object-fit: contain; display: block; pointer-events: none; }
+.luna-viewer-stage-footer { padding-top: 0.7rem; text-align: center; }
+.luna-viewer-zoom-hint { font-size: 0.73rem; color: var(--luna-text-secondary); }
+.luna-viewer-details-col { display: flex; flex-direction: column; max-height: 86vh; background: #fff; }
+.luna-viewer-details-body { flex: 1 1 auto; overflow-y: auto; padding: 1.5rem 1.6rem 1.2rem; }
+.luna-viewer-context-badge { display: inline-flex; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.22rem 0.65rem; border-radius: 999px; background: var(--luna-primary); color: #fff; }
+.luna-viewer-order-meta { display: flex; flex-wrap: wrap; gap: 0.45rem 1rem; padding: 0.6rem 0.85rem; margin-bottom: 0.9rem; border-radius: 10px; background: var(--luna-off-white); border: 1px solid rgba(80, 38, 54, 0.14); font-size: 0.78rem; }
+.luna-viewer-title { font-size: 1.6rem; font-weight: 600; color: var(--luna-text-main); }
+.luna-viewer-specs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+.luna-viewer-spec-card { background: var(--luna-off-white); border: 1px solid rgba(80, 38, 54, 0.1); border-radius: 12px; padding: 0.65rem 0.8rem; }
+.luna-viewer-spec-card.is-full { grid-column: 1 / -1; }
+.luna-viewer-spec-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--luna-text-secondary); margin-bottom: 0.2rem; }
+.luna-viewer-spec-value { font-size: 0.86rem; font-weight: 600; color: var(--luna-text-main); }
+.luna-viewer-details-footer { padding: 0.9rem 1.6rem 1.15rem; border-top: 1px solid rgba(80, 38, 54, 0.1); }
+@media (max-width: 991.98px) {
+  .luna-viewer-layout { grid-template-columns: 1fr; max-height: none; min-height: 0; }
+  .luna-viewer-stage-col { border-right: 0; border-bottom: 1px solid rgba(80, 38, 54, 0.1); }
+  .luna-viewer-details-col { max-height: none; }
+}
+@media (max-width: 575.98px) {
+  .luna-viewer-specs-grid { grid-column: 1 / -1; grid-template-columns: 1fr; }
+}
+.luna-filter-swatch-dot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(20, 18, 17, 0.22); flex-shrink: 0; }
+.luna-color-filter-chip { cursor: pointer; }
+.luna-color-filter-chip.is-active { background-color: var(--luna-primary); border-color: var(--luna-primary); color: #fff; }
+
+/* ==========================================================================
+   RESTORED LUNA ABAYAS LUXURY EDITORIAL DESIGN SYSTEM
+   ========================================================================== */
+
+body.luna-body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--luna-white);
+  color: var(--luna-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+.luna-serif,
+.luna-hero-title,
+.luna-section-heading,
+.luna-cat-heading,
+.luna-bespoke-heading,
+.luna-pd-title {
+  font-family: Georgia, "Times New Roman", "Playfair Display", serif;
+  letter-spacing: -0.01em;
+}
+
+/* Header & Delivery Country Pill */
+.luna-topbar {
+  background: linear-gradient(180deg, #56293a 0%, var(--luna-plum) 100%);
+  box-shadow: 0 2px 14px rgba(42, 16, 27, 0.14);
+}
+.luna-header-brand {
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  font-size: 1.15rem;
+}
+.luna-delivery-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: 999px;
+  color: #fff;
+  padding: 0.32rem 0.9rem;
+  font-size: 0.78rem;
+  line-height: 1.15;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+.luna-delivery-pill:hover,
+.luna-delivery-pill:focus {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.65);
+  color: #fff;
+}
+.luna-delivery-flag {
+  font-size: 1.08rem;
+  line-height: 1;
+}
+.luna-delivery-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.luna-delivery-country {
+  font-weight: 600;
+  font-size: 0.79rem;
+}
+.luna-search-circle {
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+.luna-search-circle:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.7);
+  color: #fff;
+}
+
+/* GCC Delivery Country Selector Modal */
+.luna-country-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+@media (max-width: 479.98px) {
+  .luna-country-grid { grid-template-columns: 1fr; }
+}
+.luna-country-option {
+  width: 100%;
+  border: 1.5px solid var(--luna-border);
+  border-radius: 14px;
+  background: #fff;
+  padding: 0.75rem 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease, transform 140ms ease;
+}
+.luna-country-option:hover {
+  border-color: var(--luna-plum-light);
+  background: var(--luna-off-white);
+  transform: translateY(-1px);
+}
+.luna-country-option.is-active {
+  border-color: var(--luna-plum);
+  background: var(--luna-blush);
+  box-shadow: 0 4px 14px rgba(80, 38, 54, 0.12);
+}
+.luna-country-option-flag {
+  font-size: 1.55rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.luna-country-option-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--luna-ink);
+  line-height: 1.2;
+}
+.luna-country-option-meta {
+  font-size: 0.72rem;
+  color: var(--luna-muted);
+}
+
+/* Luxury Homepage Hero Carousel */
+.luna-hero-carousel {
+  border-radius: 18px;
+  overflow: hidden;
+  background: #23161b;
+  box-shadow: 0 18px 46px rgba(45, 20, 31, 0.14);
+}
+.luna-hero-inner {
+  border-radius: 18px;
+}
+.luna-hero-slide {
+  position: relative;
+  width: 100%;
+  height: clamp(320px, 46vw, 520px);
+  overflow: hidden;
+}
+.luna-hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+  display: block;
+}
+.luna-hero-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(95deg, rgba(31, 14, 21, 0.78) 0%, rgba(31, 14, 21, 0.45) 48%, rgba(31, 14, 21, 0.12) 100%);
+}
+.luna-hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: clamp(1.4rem, 4.5vw, 3.6rem);
+  max-width: 620px;
+  color: #fff;
+}
+.luna-hero-kicker {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #f3d9e2;
+  margin-bottom: 0.6rem;
+}
+.luna-hero-title {
+  font-size: clamp(1.7rem, 3.6vw, 2.85rem);
+  font-weight: 600;
+  line-height: 1.14;
+  color: #fff;
+  margin-bottom: 0.7rem;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.28);
+}
+.luna-hero-subtitle {
+  font-size: clamp(0.88rem, 1.35vw, 1.02rem);
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 1.3rem;
+  max-width: 480px;
+}
+.luna-hero-carousel .carousel-indicators [data-bs-target] {
+  width: 24px;
+  height: 3px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.55);
+}
+.luna-hero-carousel .carousel-indicators .active {
+  background-color: #fff;
+  width: 34px;
+}
+.luna-hero-carousel .carousel-control-prev,
+.luna-hero-carousel .carousel-control-next {
+  width: 52px;
+}
+
+/* Custom Tailoring Homepage Showcase Banner */
+.luna-bespoke-banner {
+  border-radius: 18px;
+  background: linear-gradient(135deg, #faf6f4 0%, #f3eaed 58%, #eadce1 100%);
+  border: 1px solid rgba(80, 38, 54, 0.14);
+  overflow: hidden;
+  box-shadow: 0 12px 34px rgba(80, 38, 54, 0.08);
+}
+.luna-bespoke-kicker {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--luna-plum-light);
+}
+.luna-bespoke-heading {
+  font-size: clamp(1.45rem, 2.6vw, 2.1rem);
+  font-weight: 600;
+  color: var(--luna-plum);
+  line-height: 1.2;
+}
+.luna-bespoke-img-frame {
+  border-radius: 14px;
+  overflow: hidden;
+  background: #e9dfe3;
+  aspect-ratio: 4 / 3;
+  box-shadow: 0 10px 26px rgba(50, 21, 32, 0.14);
+}
+.luna-bespoke-img-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.luna-bespoke-cut-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(80, 38, 54, 0.15);
+  border-radius: 999px;
+  padding: 0.25rem 0.75rem 0.25rem 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--luna-ink);
+  text-decoration: none;
+}
+.luna-bespoke-cut-chip img {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* Collection Showcase Sections & Banners */
+.luna-collection-section {
+  padding-top: 2.25rem;
+  padding-bottom: 1rem;
+}
+.luna-collection-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1.15rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--luna-border);
+}
+.luna-section-heading {
+  font-size: clamp(1.35rem, 2.3vw, 1.85rem);
+  font-weight: 600;
+  color: var(--luna-plum);
+  line-height: 1.2;
+}
+.luna-section-subtitle {
+  font-size: 0.88rem;
+  color: var(--luna-muted);
+  max-width: 620px;
+}
+.luna-collection-banner-link {
+  display: block;
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--luna-card-beige);
+  box-shadow: 0 10px 28px rgba(45, 20, 31, 0.1);
+  text-decoration: none;
+}
+.luna-collection-banner {
+  width: 100%;
+  height: clamp(190px, 24vw, 300px);
+  object-fit: cover;
+  object-position: center 30%;
+  display: block;
+  transition: transform 420ms ease;
+}
+.luna-collection-banner-link:hover .luna-collection-banner {
+  transform: scale(1.025);
+}
+.luna-collection-banner-caption {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(35, 16, 24, 0.72) 0%, rgba(35, 16, 24, 0.18) 55%, rgba(35, 16, 24, 0.04) 100%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 1.2rem 1.5rem;
+  color: #fff;
+}
+.luna-collection-banner-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--luna-plum);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.38rem 0.95rem;
+  border-radius: 999px;
+}
+
+/* Ready-to-Wear Luxury Product Cards */
+.luna-product-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid rgba(80, 38, 54, 0.09);
+  overflow: hidden;
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+.luna-product-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(80, 38, 54, 0.22);
+  box-shadow: 0 14px 30px rgba(60, 26, 40, 0.09);
+}
+.luna-product-card .luna-product-frame {
+  border-radius: 0;
+  aspect-ratio: 4 / 5;
+  background: linear-gradient(180deg, #f6f2ef 0%, #ede7e3 100%);
+}
+.luna-product-frame-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.luna-product-card .luna-product-img {
+  transition: transform 320ms ease;
+}
+.luna-product-card:hover .luna-product-img {
+  transform: scale(1.03);
+}
+.luna-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  padding: 0.85rem 0.95rem 0.95rem;
+}
+.luna-product-meta {
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--luna-muted);
+  margin-bottom: 0.25rem;
+}
+.luna-product-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--luna-ink);
+  line-height: 1.3;
+  margin-bottom: 0.45rem;
+}
+.luna-product-title a:hover {
+  color: var(--luna-plum) !important;
+}
+.luna-view-link {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--luna-plum);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(80, 38, 54, 0.28);
+  padding-bottom: 1px;
+}
+.luna-view-link:hover {
+  color: var(--luna-plum-dark);
+  border-bottom-color: var(--luna-plum-dark);
+}
+.luna-swatch-btn {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+.luna-swatch-btn:hover,
+.luna-swatch-btn.is-active {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--luna-plum);
+}
+
+/* Category & Shop Page Refinements */
+.luna-cat-heading {
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-weight: 600;
+  color: var(--luna-plum);
+}
+.luna-search-input-group .form-control {
+  border-color: rgba(80, 38, 54, 0.22);
+}
+.luna-search-input-group .form-control:focus {
+  border-color: var(--luna-plum);
+  box-shadow: 0 0 0 0.2rem rgba(80, 38, 54, 0.14);
+}
+
+/* Product Detail Gallery, Interactive Swatches, Size Chips & Shila Visual Picker */
+.luna-pd-gallery-stage {
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #f7f3f0 0%, #eee8e4 100%);
+  border: 1px solid var(--luna-border);
+  position: relative;
+}
+.luna-pd-angle-thumbs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+.luna-pd-angle-thumb {
+  border: 1.5px solid var(--luna-border);
+  border-radius: 12px;
+  background: #f6f2ef;
+  padding: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  cursor: pointer;
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 140ms ease;
+}
+.luna-pd-angle-thumb:hover {
+  border-color: var(--luna-plum-light);
+}
+.luna-pd-angle-thumb.is-active {
+  border-color: var(--luna-plum);
+  background: var(--luna-blush);
+  box-shadow: 0 4px 12px rgba(80, 38, 54, 0.14);
+}
+.luna-pd-angle-thumb img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.luna-pd-angle-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--luna-ink);
+}
+
+.luna-pd-colour-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.luna-pd-colour-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1.5px solid var(--luna-border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--luna-ink);
+  padding: 0.38rem 0.85rem 0.38rem 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+.luna-pd-colour-btn:hover {
+  border-color: var(--luna-plum-light);
+  background: var(--luna-off-white);
+}
+.luna-pd-colour-btn.is-active {
+  border-color: var(--luna-plum);
+  background: var(--luna-blush);
+  color: var(--luna-plum);
+  font-weight: 700;
+  box-shadow: 0 0 0 2px rgba(80, 38, 54, 0.12);
+}
+.luna-pd-colour-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0, 0, 0, 0.22);
+  flex-shrink: 0;
+}
+
+.luna-pd-size-btn {
+  min-width: 48px;
+  height: 38px;
+  border: 1.5px solid var(--luna-border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--luna-ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 0 0.7rem;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+.luna-pd-size-btn:hover:not(:disabled) {
+  border-color: var(--luna-plum);
+  color: var(--luna-plum);
+}
+.luna-pd-size-btn.is-active {
+  background: var(--luna-plum);
+  border-color: var(--luna-plum);
+  color: #fff;
+}
+.luna-pd-size-btn.is-sold-out {
+  opacity: 0.55;
+  text-decoration: line-through;
+  background: #f5f2f3;
+}
+
+/* Visual Shila Colour Swatch Picker */
+.luna-shila-picker-box {
+  border: 1px solid rgba(80, 38, 54, 0.16);
+  border-radius: 14px;
+  background: var(--luna-off-white);
+  padding: 0.9rem;
+}
+.luna-shila-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 0.5rem;
+}
+.luna-shila-swatch-card {
+  position: relative;
+  border: 1.5px solid var(--luna-border);
+  border-radius: 10px;
+  background: #fff;
+  padding: 0.35rem;
+  text-align: center;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 140ms ease;
+}
+.luna-shila-swatch-card:hover:not(.is-sold-out) {
+  border-color: var(--luna-plum-light);
+  transform: translateY(-1px);
+}
+.luna-shila-swatch-card.is-active {
+  border: 2px solid var(--luna-plum);
+  background: var(--luna-blush);
+  box-shadow: 0 4px 12px rgba(80, 38, 54, 0.14);
+}
+.luna-shila-swatch-card.is-sold-out {
+  opacity: 0.62;
+  background: #f3eff0;
+}
+.luna-shila-swatch-thumb {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #ece5e7;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.luna-shila-swatch-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.luna-shila-swatch-name {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--luna-ink);
+  line-height: 1.2;
+}
+.luna-shila-swatch-stock {
+  font-size: 0.64rem;
+  color: var(--luna-muted);
+}
+.luna-shila-soldout-pill {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: rgba(58, 42, 48, 0.9);
+  color: #fff;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.12rem 0.36rem;
+  border-radius: 999px;
+}
+
+/* Luxury Footer */
+.luna-footer {
+  background: linear-gradient(180deg, var(--luna-plum) 0%, #3b1b27 100%);
+  color: rgba(255, 255, 255, 0.88);
+  padding-bottom: 5.75rem;
+}
+.luna-footer-logo {
+  display: inline-flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: #fff;
+}
+.luna-logo-main {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.55rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  line-height: 1.1;
+}
+.luna-logo-sub {
+  font-size: 0.68rem;
+  letter-spacing: 0.34em;
+  color: rgba(243, 234, 237, 0.78);
+  margin-top: 0.25rem;
+}
+.luna-footer-col-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f3d9e2;
+  margin-bottom: 0.85rem;
+}
+.luna-footer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.86rem;
+}
+.luna-footer-list a {
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+.luna-footer-list a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+.luna-footer-divider {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+.luna-footer-bottom {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+/* Shared Atelier Admin Consistent Luxury Styling */
+.luna-admin-table thead th {
+  background-color: #faf6f8;
+  color: #6b5860;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1.5px solid rgba(80, 38, 54, 0.16);
+  white-space: nowrap;
+}
+.luna-admin-table tbody td {
+  vertical-align: middle;
+  border-bottom-color: rgba(80, 38, 54, 0.08);
+}
+.luna-admin-shila-thumb {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid rgba(80, 38, 54, 0.18);
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   SCREENSHOT-FAITHFUL LUNA ABAYAS RESTORATION (Screenshots 1–7)
+   ========================================================================== */
+
+.luna-topbar {
+  background: #4b1f2e;
+  box-shadow: 0 1px 10px rgba(34, 12, 24, 0.14);
+  z-index: 1050;
+}
+.luna-topbar-inner {
+  min-height: 60px;
+  position: relative;
+}
+.luna-header-brand {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.06rem;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  color: #ffffff;
+  white-space: nowrap;
+}
+@media (max-width: 575.98px) {
+  .luna-header-brand {
+    font-size: 0.88rem;
+    letter-spacing: 0.18em;
+  }
+}
+
+/* Compact Delivery Dropdown directly beneath Delivery To (Screenshot 2) */
+.luna-delivery-wrap {
+  position: relative;
+  display: inline-block;
+}
+.luna-delivery-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: 14px;
+  color: #ffffff;
+  padding: 0.28rem 0.78rem;
+  font-size: 0.78rem;
+  line-height: 1.15;
+  cursor: pointer;
+}
+.luna-delivery-pill[aria-expanded="true"] .luna-delivery-chevron {
+  transform: rotate(180deg);
+}
+.luna-delivery-chevron {
+  transition: transform 160ms ease;
+}
+.luna-delivery-label {
+  font-size: 0.62rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  opacity: 0.78;
+}
+.luna-delivery-country {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.luna-delivery-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  width: 294px;
+  max-width: calc(100vw - 24px);
+  background: #ffffff;
+  border: 1px solid rgba(80, 38, 54, 0.14);
+  border-radius: 16px;
+  box-shadow: 0 18px 46px rgba(34, 12, 24, 0.22);
+  padding: 0.75rem 0.65rem 0.65rem;
+  z-index: 1090;
+  color: var(--luna-ink);
+  display: none;
+}
+.luna-delivery-dropdown.is-open {
+  display: block;
+}
+.luna-delivery-dd-header {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #7d6d74;
+  padding: 0.15rem 0.5rem 0.55rem;
+}
+.luna-delivery-dd-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+.luna-delivery-dd-item {
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  padding: 0.52rem 0.65rem;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+.luna-delivery-dd-item:hover {
+  background: #faf6f7;
+}
+.luna-delivery-dd-item.is-active {
+  background: #f8eff2;
+  border-color: rgba(80, 38, 54, 0.42);
+}
+.luna-delivery-dd-flag {
+  font-size: 1.2rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.luna-delivery-dd-name {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #261f22;
+  line-height: 1.2;
+}
+.luna-delivery-dd-meta {
+  display: block;
+  font-size: 0.72rem;
+  color: #7d6d74;
+  margin-top: 1px;
+}
+.luna-delivery-dd-check {
+  color: #502636;
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin-left: auto;
+}
+
+/* Rounded Hero Carousel matching Screenshot 1 */
+.luna-hero-carousel {
+  border-radius: 18px;
+  overflow: hidden;
+  background: #e9dfd6;
+  box-shadow: 0 8px 28px rgba(45, 20, 31, 0.08);
+}
+.luna-hero-slide {
+  position: relative;
+  width: 100%;
+  height: clamp(320px, 38vw, 430px);
+  overflow: hidden;
+}
+.luna-hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+}
+.luna-hero-slide.is-light-editorial .luna-hero-gradient {
+  background: linear-gradient(
+    90deg,
+    rgba(232, 220, 208, 0.94) 0%,
+    rgba(232, 220, 208, 0.82) 38%,
+    rgba(232, 220, 208, 0.16) 72%,
+    rgba(232, 220, 208, 0.0) 100%
+  );
+}
+.luna-hero-slide.is-light-editorial .luna-hero-kicker {
+  color: #71655e;
+  letter-spacing: 0.16em;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+.luna-hero-slide.is-light-editorial .luna-hero-title {
+  color: #241f21;
+  text-shadow: none;
+  font-weight: 400;
+  font-size: clamp(2rem, 4.1vw, 3.35rem);
+  line-height: 1.08;
+}
+.luna-hero-slide.is-light-editorial .luna-hero-subtitle {
+  color: #554c48;
+  font-size: 0.9rem;
+}
+.luna-hero-overlay {
+  padding: clamp(1.5rem, 4.8vw, 4.5rem);
+  padding-left: clamp(3.5rem, 7.5vw, 6.2rem);
+}
+.luna-hero-arrow {
+  width: 34px !important;
+  height: 34px !important;
+  top: 50% !important;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #3a262d !important;
+  opacity: 1 !important;
+  box-shadow: 0 4px 14px rgba(34, 12, 24, 0.14);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.luna-hero-carousel .carousel-control-prev.luna-hero-arrow {
+  left: 16px;
+}
+.luna-hero-carousel .carousel-control-next.luna-hero-arrow {
+  right: 16px;
+}
+.luna-hero-carousel .carousel-indicators {
+  bottom: 12px;
+  gap: 6px;
+  margin-bottom: 0;
+}
+.luna-hero-carousel .carousel-indicators [data-bs-target] {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.78);
+  border: 0;
+  margin: 0;
+  opacity: 1;
+  transition: width 200ms ease, background-color 200ms ease;
+}
+.luna-hero-carousel .carousel-indicators .active {
+  width: 22px;
+  background-color: #4b1f2e;
+}
+
+/* Discover New Ideas — Clean Curated Collection Discovery Strip (ZERO Bespoke Studio) */
+.luna-discover-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+@media (max-width: 767.98px) {
+  .luna-discover-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.luna-discover-card {
+  position: relative;
+  display: block;
+  border-radius: 16px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: #ede6e2;
+  text-decoration: none;
+  box-shadow: 0 6px 20px rgba(45, 20, 31, 0.08);
+}
+.luna-discover-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 26%;
+  transition: transform 360ms ease;
+}
+.luna-discover-card:hover img {
+  transform: scale(1.04);
+}
+.luna-discover-card-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(35, 16, 24, 0.72) 0%, rgba(35, 16, 24, 0.08) 65%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1rem 1.15rem;
+  color: #ffffff;
+}
+
+/* 5-Column Horizontal Collection Grid matching Screenshot 7 */
+.luna-product-grid-5 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+.luna-product-grid-5 > .col {
+  padding: 0;
+  width: auto;
+  max-width: none;
+  flex: none;
+}
+@media (max-width: 1199.98px) {
+  .luna-product-grid-5 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 991.98px) {
+  .luna-product-grid-5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 575.98px) {
+  .luna-product-grid-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+}
+
+/* Screenshot 7 Product Card */
+.luna-product-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+  box-shadow: none;
+}
+.luna-product-card:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: transparent;
+}
+.luna-product-card .luna-product-frame {
+  border-radius: 14px;
+  aspect-ratio: 3 / 4;
+  background: #f3efe9;
+  overflow: hidden;
+  position: relative;
+}
+.luna-product-card .luna-product-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center center;
+  transition: transform 280ms ease;
+}
+.luna-product-card:hover .luna-product-img {
+  transform: scale(1.025);
+}
+.luna-card-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+  padding: 0.22rem 0.56rem;
+  border-radius: 7px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: #4b1f2e;
+  color: #ffffff;
+}
+.luna-card-badge.is-out {
+  background: #3d3739;
+  color: #ffffff;
+}
+.luna-card-badge.is-new {
+  background: #ffffff;
+  color: #292326;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+.luna-card-wishlist-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.94);
+  color: #362e31;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.luna-card-wishlist-btn.is-saved {
+  color: #4b1f2e;
+}
+
+/* Floating Front | Side | Back Pill inside Product Card (Screenshot 7) */
+.luna-card-angle-pill {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 12px rgba(34, 12, 24, 0.12);
+}
+.luna-card-angle-btn {
+  border: 0;
+  background: transparent;
+  color: #5a5054;
+  font-size: 0.66rem;
+  font-weight: 600;
+  padding: 0.16rem 0.52rem;
+  border-radius: 999px;
+  cursor: pointer;
+  line-height: 1.2;
+}
+.luna-card-angle-btn.is-active {
+  background: #4b1f2e;
+  color: #ffffff;
+}
+
+/* Swatch Strip + Active Colour Name below Card Image (Screenshot 7) */
+.luna-card-body {
+  padding: 0.62rem 0.1rem 0.15rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+.luna-card-swatch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.42rem;
+  min-height: 24px;
+}
+.luna-card-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: nowrap;
+}
+.luna-card-swatch-tile {
+  width: 22px;
+  height: 22px;
+  padding: 1.5px;
+  border-radius: 6px;
+  border: 1.4px solid rgba(41, 35, 38, 0.22);
+  background: #ffffff;
+  cursor: pointer;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.luna-card-swatch-tile.is-active {
+  border: 1.8px solid #4b1f2e;
+  box-shadow: 0 0 0 1px rgba(75, 31, 46, 0.2);
+}
+.luna-card-swatch-tile img,
+.luna-card-swatch-tile span {
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  object-fit: cover;
+  display: block;
+}
+.luna-card-colour-label {
+  font-size: 0.72rem;
+  color: #746a6e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.luna-product-meta {
+  font-size: 0.74rem;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #786d72;
+  margin-bottom: 0.18rem;
+}
+.luna-product-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #211c1e;
+  margin-bottom: 0.22rem;
+}
+.luna-product-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  margin-bottom: 0.55rem;
+}
+.luna-product-price {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #211c1e;
+}
+.luna-product-price-orig {
+  font-size: 0.78rem;
+  color: #8c8085;
+  text-decoration: line-through;
+}
+.luna-card-actions {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.2rem;
+  border-top: 0 !important;
+}
+.luna-card-details-link {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #261f22;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.luna-card-details-link:hover {
+  color: #4b1f2e;
+}
+.luna-card-select-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  border: 1px solid #d9d1d4;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #261f22;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.28rem 0.72rem;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+.luna-card-select-btn:hover:not(:disabled) {
+  border-color: #4b1f2e;
+  color: #4b1f2e;
+  background: #faf5f7;
+}
+.luna-card-select-btn:disabled {
+  color: #a1979b;
+  border-color: #e9e4e6;
+  background: #fafafa;
+  cursor: not-allowed;
+}
+
+/* Full-width Rounded Explore More Pill (Screenshot 7) */
+.luna-explore-more-bar {
+  display: block;
+  width: 100%;
+  text-align: center;
+  border: 1px solid #6f4a57;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #4b1f2e;
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 0.62rem 1.25rem;
+  text-decoration: none;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.luna-explore-more-bar:hover {
+  background: #4b1f2e;
+  color: #ffffff;
+}
+
+/* Floating 4-Item Bottom Navigation (Screenshot 1 & 7) */
+.luna-bottom-nav {
+  width: min(92vw, 460px);
+  padding: 5px;
+  background: rgba(244, 236, 239, 0.94);
+  border: 1px solid rgba(80, 38, 54, 0.08);
+}
+
+/* ==========================================================================
+   COMPACT 2-COLUMN PRODUCT DETAIL OVERLAY MODAL (Screenshots 3, 4, 5)
+   ========================================================================== */
+.luna-pd-overlay-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1070;
+  background: rgba(25, 16, 20, 0.46);
+  backdrop-filter: blur(2px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.luna-pd-overlay-backdrop.is-open {
+  display: flex;
+}
+.luna-pd-overlay-dialog {
+  width: min(920px, 100%);
+  height: min(86vh, 690px);
+  background: #ffffff;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 26px 70px rgba(24, 12, 18, 0.28);
+  display: grid;
+  grid-template-columns: 44% 56%;
+  position: relative;
+}
+@media (max-width: 820px) {
+  .luna-pd-overlay-dialog {
+    grid-template-columns: 1fr;
+    height: min(92vh, 780px);
+    overflow-y: auto;
+  }
+}
+
+.luna-pd-ov-left {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-right: 1px solid #f0ecea;
+  height: 100%;
+  min-height: 0;
+}
+.luna-pd-ov-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 280px;
+  background: #f3efe9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.luna-pd-ov-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center center;
+  display: block;
+}
+.luna-pd-ov-zoom-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #362d30;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.34rem 0.78rem;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+}
+.luna-pd-ov-nav-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.94);
+  color: #362d30;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.luna-pd-ov-nav-arrow.is-prev { left: 12px; }
+.luna-pd-ov-nav-arrow.is-next { right: 12px; }
+.luna-pd-ov-stage-footer {
+  padding: 12px 14px 14px;
+  text-align: center;
+  background: #ffffff;
+}
+.luna-pd-ov-angle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: #f5f2ef;
+  border: 1px solid #ebe5e0;
+}
+.luna-pd-ov-angle-btn {
+  border: 0;
+  background: transparent;
+  color: #5e5458;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.28rem 0.85rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.luna-pd-ov-angle-btn.is-active {
+  background: #4b1f2e;
+  color: #ffffff;
+}
+.luna-pd-ov-caption {
+  font-size: 0.7rem;
+  color: #8b8185;
+  margin-top: 6px;
+}
+
+.luna-pd-ov-right {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: #ffffff;
+}
+.luna-pd-ov-header {
+  padding: 16px 20px 10px;
+  flex-shrink: 0;
+}
+.luna-pd-ov-eyebrow {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #84787d;
+}
+.luna-pd-ov-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.38rem;
+  font-weight: 500;
+  color: #211c1e;
+  line-height: 1.18;
+  margin: 2px 0 0;
+}
+.luna-pd-ov-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.56rem;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.luna-pd-ov-status-pill.is-out {
+  background: #c62828;
+  color: #ffffff;
+}
+.luna-pd-ov-status-pill.is-in {
+  background: #eef6f0;
+  color: #1f6e3a;
+  border: 1px solid #cce6d3;
+}
+.luna-pd-ov-price {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #4b1f2e;
+  line-height: 1.2;
+}
+.luna-pd-ov-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 0;
+  background: #f5f2f4;
+  color: #4b3d42;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.luna-pd-ov-close:hover {
+  background: #ece5e8;
+}
+.luna-pd-ov-delivery-bar {
+  margin-top: 10px;
+  padding: 0.48rem 0.78rem;
+  border-radius: 10px;
+  border: 1px solid #ece7e4;
+  background: #fcfbfa;
+  font-size: 0.76rem;
+  color: #433a3e;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.luna-pd-ov-soldout-banner {
+  margin-top: 10px;
+  padding: 0.62rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid #f0b9be;
+  background: #fdf0f1;
+  color: #8b1e28;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+.luna-pd-ov-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 6px 20px 14px;
+}
+.luna-pd-ov-card {
+  border: 1px solid #ece6e2;
+  border-radius: 14px;
+  background: #ffffff;
+  padding: 13px 14px;
+  margin-bottom: 12px;
+}
+.luna-pd-ov-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 10px;
+}
+.luna-pd-ov-card-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #211c1e;
+}
+.luna-pd-ov-card-meta {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #5b3140;
+}
+.luna-pd-ov-link-btn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #4b1f2e;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.luna-pd-ov-colour-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.luna-pd-ov-colour-tile {
+  width: 78px;
+  border: 1.4px solid #e6e0dc;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 5px 5px 7px;
+  text-align: center;
+  cursor: pointer;
+  position: relative;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+.luna-pd-ov-colour-tile.is-active {
+  border: 1.8px solid #4b1f2e;
+  box-shadow: 0 2px 10px rgba(75, 31, 46, 0.12);
+}
+.luna-pd-ov-colour-thumb {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+  margin-bottom: 5px;
+  background: #eae4e0;
+}
+.luna-pd-ov-colour-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.luna-pd-ov-colour-check {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #4b1f2e;
+  color: #ffffff;
+  font-size: 0.64rem;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.luna-pd-ov-colour-tile.is-active .luna-pd-ov-colour-check {
+  display: inline-flex;
+}
+.luna-pd-ov-colour-name {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #2b2427;
+  line-height: 1.18;
+  display: block;
+}
+
+.luna-seg-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 11px;
+  background: #f3efec;
+  margin-bottom: 10px;
+}
+.luna-seg-tab {
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #6b6165;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.46rem 0.5rem;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+.luna-seg-tab.is-active {
+  background: #ffffff;
+  color: #2b2226;
+  box-shadow: 0 2px 6px rgba(34, 12, 24, 0.08);
+}
+
+.luna-pd-ov-size-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.luna-pd-ov-size-btn {
+  min-width: 54px;
+  height: 34px;
+  border: 1.3px solid #e5dfdb;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #2a2326;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0 0.58rem;
+  cursor: pointer;
+}
+.luna-pd-ov-size-btn.is-active {
+  background: #4b1f2e;
+  border-color: #4b1f2e;
+  color: #ffffff;
+}
+.luna-pd-ov-size-btn.is-out {
+  background: #f8f6f5;
+  color: #a69c9f;
+  border-color: #ece7e4;
+  cursor: not-allowed;
+}
+.luna-pd-ov-size-btn.is-out.is-active {
+  background: #9c7d88;
+  border-color: #9c7d88;
+  color: #ffffff;
+}
+
+.luna-cm-unit-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 10px;
+}
+.luna-cm-unit-toggle {
+  display: inline-flex;
+  border: 1px solid #dfd7d9;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff;
+}
+.luna-cm-unit-btn {
+  border: 0;
+  background: transparent;
+  color: #65595e;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.22rem 0.62rem;
+  cursor: pointer;
+}
+.luna-cm-unit-btn.is-active {
+  background: #4b1f2e;
+  color: #ffffff;
+}
+.luna-cm-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+}
+@media (max-width: 575.98px) {
+  .luna-cm-grid { grid-template-columns: 1fr; }
+}
+.luna-cm-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #362e31;
+  margin-bottom: 4px;
+}
+.luna-cm-label .req {
+  color: #b5343c;
+}
+.luna-cm-input-wrap {
+  position: relative;
+}
+.luna-cm-input {
+  width: 100%;
+  border: 1px solid #e2dcd8;
+  border-radius: 9px;
+  padding: 0.42rem 2.1rem 0.42rem 0.68rem;
+  font-size: 0.78rem;
+  color: #211c1e;
+  outline: none;
+}
+.luna-cm-input:focus {
+  border-color: #4b1f2e;
+  box-shadow: 0 0 0 2px rgba(75, 31, 46, 0.12);
+}
+.luna-cm-input.is-invalid {
+  border-color: #c62828;
+}
+.luna-cm-suffix {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.72rem;
+  color: #8c8186;
+  pointer-events: none;
+}
+
+.luna-shila-automatch-box {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.62rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid #ece6e2;
+  background: #faf9f8;
+  font-size: 0.75rem;
+  color: #3a3135;
+  margin-bottom: 10px;
+}
+.luna-shila-automatch-swatch {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  flex-shrink: 0;
+}
+.luna-shila-automatch-swatch img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.luna-shila-alert-box {
+  padding: 0.72rem 0.85rem;
+  border-radius: 11px;
+  border: 1px solid #f0c0c5;
+  background: #fdf2f3;
+  color: #82222c;
+  font-size: 0.76rem;
+  margin-bottom: 10px;
+}
+.luna-shila-switch-btn {
+  margin-top: 8px;
+  border: 1px solid #4b1f2e;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #4b1f2e;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.34rem 0.78rem;
+  cursor: pointer;
+}
+.luna-shila-switch-btn:hover {
+  background: #4b1f2e;
+  color: #ffffff;
+}
+.luna-shila-size-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+@media (max-width: 575.98px) {
+  .luna-shila-size-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.luna-shila-size-card {
+  border: 1.3px solid #e5dfdb;
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 0.5rem 0.35rem;
+  text-align: center;
+  cursor: pointer;
+}
+.luna-shila-size-card.is-active {
+  border: 1.7px solid #4b1f2e;
+  background: #faf4f6;
+}
+.luna-shila-size-card:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.luna-shila-size-val {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #261f22;
+}
+.luna-shila-size-sub {
+  display: block;
+  font-size: 0.65rem;
+  color: #857b7f;
+}
+
+.luna-snap-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.luna-snap-option {
+  width: 100%;
+  border: 1.3px solid #e5dfdb;
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 0.58rem 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #2a2326;
+  cursor: pointer;
+}
+.luna-snap-option.is-active {
+  border: 1.7px solid #4b1f2e;
+  background: #faf4f6;
+}
+.luna-snap-option-tag {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #5b3140;
+}
+
+.luna-pd-ov-footer {
+  padding: 12px 20px 14px;
+  border-top: 1px solid #f0ece9;
+  background: #ffffff;
+  flex-shrink: 0;
+}
+.luna-pd-ov-cta {
+  width: 100%;
+  border-radius: 999px;
+  padding: 0.68rem 1.25rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  border: 1.4px solid #4b1f2e;
+  background: #4b1f2e;
+  color: #ffffff;
+  cursor: pointer;
+}
+.luna-pd-ov-cta:hover:not(:disabled) {
+  background: #3b1724;
+  border-color: #3b1724;
+}
+.luna-pd-ov-cta:disabled {
+  background: #f6f4f5;
+  border-color: #7c6f74;
+  color: #6c6166;
+  cursor: not-allowed;
+}
+
+/* Full-Screen Image Zoom Lightbox (Unified with Purchased Abaya Viewer) */
+.luna-zoom-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1095;
+  background: rgba(20, 12, 16, 0.88);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+.luna-zoom-lightbox.is-open {
+  display: flex;
+}
+.luna-zoom-lb-shell {
+  width: min(980px, 96vw);
+  height: min(90vh, 780px);
+  background: #ffffff;
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 28px 70px rgba(15, 8, 12, 0.45);
+}
+.luna-zoom-lb-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.72rem 1rem;
+  background: #faf7f4;
+  border-bottom: 1px solid #ece5df;
+}
+.luna-zoom-lb-close-btn {
+  border: 1px solid #d9ced2;
+  background: #ffffff;
+  color: #4b1f2e;
+  border-radius: 999px;
+  padding: 0.3rem 0.85rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.luna-zoom-lb-close-btn:hover {
+  background: #4b1f2e;
+  border-color: #4b1f2e;
+  color: #ffffff;
+}
+.luna-zoom-lb-viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  background: #f5f1ec;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: zoom-in;
+  touch-action: none;
+  user-select: none;
+}
+.luna-zoom-lb-viewport.is-zoomed {
+  cursor: grab;
+}
+.luna-zoom-lb-viewport.is-dragging {
+  cursor: grabbing;
+}
+.luna-zoom-lb-viewport .luna-viewer-photo-img {
+  max-width: 94%;
+  max-height: 94%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+}
+.luna-zoom-lb-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 6;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(75, 31, 46, 0.16);
+  background: rgba(255, 255, 255, 0.94);
+  color: #4b1f2e;
+  font-size: 1.3rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(24, 12, 18, 0.14);
+}
+.luna-zoom-lb-nav:hover {
+  background: #4b1f2e;
+  color: #ffffff;
+}
+.luna-zoom-lb-nav.is-prev { left: 14px; }
+.luna-zoom-lb-nav.is-next { right: 14px; }
+.luna-zoom-lb-footer {
+  padding: 0.52rem 1rem;
+  text-align: center;
+  background: #ffffff;
+  border-top: 1px solid #f0e9e4;
+}
+
+/* Account Menu Monochrome Icons (Screenshot 6) */
+.luna-acc-row-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+.luna-acc-icon {
+  width: 18px;
+  height: 18px;
+  color: #5b5054;
+  flex-shrink: 0;
+}
+.luna-acc-menu-row.is-active .luna-acc-icon {
+  color: #4b1f2e;
+}
+
+/* Active Filter Chips Bar (Category / Collection Navigation) */
+.luna-active-filters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.75rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 12px;
+  background: #faf6f1;
+  border: 1px solid #eadfd6;
+}
+.luna-active-filters-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #4b1f2e;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.luna-active-filters-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.luna-active-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.24rem 0.65rem;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #d9c8cc;
+  color: #3a1a26;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.luna-active-filter-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #f4eaed;
+  color: #4b1f2e;
+  text-decoration: none;
+  font-size: 0.85rem;
+  line-height: 1;
+  font-weight: 700;
+}
+.luna-active-filter-remove:hover {
+  background: #4b1f2e;
+  color: #ffffff;
+}
+.luna-active-filters-clear {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #4b1f2e;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  margin-left: 0.25rem;
+}
+.luna-active-filters-clear:hover {
+  color: #2f111c;
+}
+
+/* Compact Quantity Stepper */
+.luna-qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid #dfd7d2;
+  border-radius: 999px;
+  padding: 2px 4px;
+  background: #fcfbfa;
+}
+.luna-qty-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 0;
+  background: #ffffff;
+  color: #4b1f2e;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(34, 12, 24, 0.08);
+}
+.luna-qty-btn:hover {
+  background: #4b1f2e;
+  color: #ffffff;
+}
+.luna-qty-val {
+  min-width: 28px;
+  text-align: center;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #211c1e;
+}
+
+/* Measurement Guide Zoomable Illustration Viewer */
+.luna-mg-viewer {
+  border: 1px solid #e9dfd7;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #faf7f3;
+}
+.luna-mg-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.85rem;
+  background: #f5efe8;
+  border-bottom: 1px solid #e9dfd7;
+}
+.luna-mg-viewport {
+  position: relative;
+  height: clamp(290px, 48vh, 460px);
+  overflow: hidden;
+  background: #faf7f3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: zoom-in;
+  touch-action: none;
+  user-select: none;
+}
+.luna-mg-viewport.is-zoomed {
+  cursor: grab;
+}
+.luna-mg-viewport.is-dragging {
+  cursor: grabbing;
+}
+.luna-mg-transform-layer {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center center;
+  will-change: transform;
+}
+.luna-mg-transform-layer.is-animated {
+  transition: transform 180ms ease;
+}
+.luna-mg-img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+.luna-mg-caption {
+  padding: 0.45rem 0.85rem;
+  font-size: 0.72rem;
+  color: #746a6e;
+  text-align: center;
+  background: #ffffff;
+  border-top: 1px solid #f0e8e1;
+}
+
+/* Dedicated Checkout Saved Address Radio Cards & Structured Address Box */
+.luna-saved-addr-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.72rem 0.85rem;
+  border-radius: 12px;
+  border: 1.3px solid #e6dee1;
+  background: #ffffff;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+.luna-saved-addr-choice:hover {
+  border-color: #9e7381;
+  background: #fdfbfc;
+}
+.luna-saved-addr-choice.is-selected {
+  border-color: #4b1f2e;
+  background: #faf4f6;
+  box-shadow: 0 2px 10px rgba(75, 31, 46, 0.08);
+}
+.luna-structured-addr-box {
+  padding: 0.9rem;
+  border-radius: 14px;
+  border: 1px solid #ece5e1;
+  background: #fcfaf8;
+}
+
+/* Clean Order Tracking Search Bar & 4-Stage Timeline */
+.luna-track-search-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.6rem;
+}
+.luna-track-input {
+  flex: 1 1 240px;
+  border-radius: 999px;
+  padding: 0.58rem 1.05rem;
+  border-color: #dcd2d6;
+  font-size: 0.88rem;
+}
+.luna-track-input:focus {
+  border-color: #4b1f2e;
+  box-shadow: 0 0 0 0.16rem rgba(75, 31, 46, 0.14);
+}
+.luna-track-submit-btn {
+  flex: 0 0 auto;
+  border-radius: 999px;
+  padding: 0.56rem 1.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.luna-track-step.is-current .luna-track-dot {
+  box-shadow: 0 0 0 4px rgba(75, 31, 46, 0.18);
+  transform: scale(1.1);
+}
+
+/* Subtle Account Inline Feedback & Newly Placed Order Highlight */
+.luna-inline-feedback {
+  padding: 0.55rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid #e4d5da;
+  background: #faf4f6;
+  color: #4b1f2e;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.luna-inline-feedback.is-error {
+  border-color: #f0bcc1;
+  background: #fdf2f3;
+  color: #8b1e28;
+}
+.luna-order-placed-note {
+  padding: 0.65rem 0.95rem;
+  border-radius: 12px;
+  border: 1px solid #d5e6da;
+  background: #f2faf4;
+  color: #1f5c35;
+  font-size: 0.84rem;
+}
+.border-plum-highlight {
+  border-color: #4b1f2e !important;
+  box-shadow: 0 0 0 2px rgba(75, 31, 46, 0.12);
+}

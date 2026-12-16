@@ -1,0 +1,16 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+.aistudio/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+staticfiles/
+backups/

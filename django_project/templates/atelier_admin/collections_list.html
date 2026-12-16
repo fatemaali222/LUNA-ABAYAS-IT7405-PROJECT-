@@ -1,0 +1,129 @@
+{% extends "atelier_admin/admin_base.html" %}
+
+{% block title %}Collections — LUNA Atelier Admin{% endblock %}
+{% block page_heading %}Collections Management{% endblock %}
+
+{% block content %}
+{% if catalogue_audit and catalogue_audit.flagged_count > 0 %}
+<div class="luna-admin-card p-3 mb-4 border-warning small d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <div>
+    <strong style="color: var(--luna-admin-plum);">Catalogue Review Notice:</strong>
+    {{ catalogue_audit.flagged_count }} existing abaya{{ catalogue_audit.flagged_count|pluralize }} currently need{{ catalogue_audit.flagged_count|pluralize:"s," }} collection or category assignment review.
+  </div>
+  <a href="{% url 'atelier_admin:inventory' %}?tab=finished&amp;review=1" class="btn btn-sm luna-btn-explore">Review Flagged Abayas</a>
+</div>
+{% endif %}
+
+<div class="luna-admin-card p-3 p-md-4 mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-12 col-md-4">
+      <label class="form-label small fw-semibold mb-1">Search Collections</label>
+      <input type="search" name="q" value="{{ search }}" class="form-control form-control-sm" placeholder="Collection name, slug, or description..." />
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label small fw-semibold mb-1">Visibility</label>
+      <select name="status" class="form-select form-select-sm">
+        <option value="all" {% if selected_status == 'all' %}selected{% endif %}>All Statuses</option>
+        <option value="active" {% if selected_status == 'active' %}selected{% endif %}>Active Only</option>
+        <option value="inactive" {% if selected_status == 'inactive' %}selected{% endif %}>Inactive Only</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label small fw-semibold mb-1">Featured Status</label>
+      <select name="featured" class="form-select form-select-sm">
+        <option value="all" {% if selected_featured == 'all' %}selected{% endif %}>All Collections</option>
+        <option value="featured" {% if selected_featured == 'featured' %}selected{% endif %}>Featured Only</option>
+        <option value="standard" {% if selected_featured == 'standard' %}selected{% endif %}>Non-Featured</option>
+      </select>
+    </div>
+    <div class="col-12 col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-sm luna-btn-plum flex-fill">Apply</button>
+      <a href="{% url 'atelier_admin:collections' %}" class="btn btn-sm btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="luna-admin-card p-3 p-md-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <p class="small text-muted mb-0">
+      Active collections appear automatically on the storefront with their cover/banner imagery. Deactivating a collection hides it from the storefront without deleting any assigned abayas.
+    </p>
+    <a href="{% url 'atelier_admin:collection_create' %}" class="btn btn-sm luna-btn-plum">+ New Collection</a>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle small mb-0">
+      <thead>
+        <tr class="text-muted">
+          <th>Order</th>
+          <th>Collection</th>
+          <th>Slug</th>
+          <th>Abayas</th>
+          <th>Featured</th>
+          <th>Visibility</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for col in collections %}
+        <tr>
+          <td class="tabular-nums text-muted">{{ col.display_order }}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              {% if col.cover_image or col.banner_image %}
+              <img src="{{ col.cover_image|default:col.banner_image }}" alt="{{ col.name.en }}" class="luna-thumb-sm" />
+              {% endif %}
+              <div>
+                <div class="fw-bold">
+                  <a href="{% url 'atelier_admin:collection_detail' col.slug %}" class="text-decoration-none text-dark">{{ col.name.en }}</a>
+                </div>
+                <div class="text-muted">{{ col.description.en|truncatechars:80 }}</div>
+              </div>
+            </div>
+          </td>
+          <td><code>{{ col.slug }}</code></td>
+          <td class="tabular-nums fw-semibold">
+            <a href="{% url 'atelier_admin:collection_detail' col.slug %}" class="text-decoration-none">{{ col.product_count }}</a>
+          </td>
+          <td>
+            <form method="post" action="{% url 'atelier_admin:collection_toggle_featured' col.slug %}" class="m-0">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm {% if col.is_featured %}btn-warning text-dark{% else %}btn-outline-secondary{% endif %}">
+                {% if col.is_featured %}★ Featured{% else %}☆ Standard{% endif %}
+              </button>
+            </form>
+          </td>
+          <td>
+            {% if col.is_active %}
+            <span class="badge text-bg-success">Active</span>
+            {% else %}
+            <span class="badge text-bg-secondary">Inactive</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
+              <a href="{% url 'atelier_admin:collection_detail' col.slug %}" class="btn btn-sm luna-btn-plum">Manage Abayas</a>
+              <a href="{% url 'atelier_admin:collection_edit' col.slug %}" class="btn btn-sm luna-btn-explore">Edit</a>
+              <form method="post" action="{% url 'atelier_admin:collection_toggle' col.slug %}" class="m-0">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-secondary">
+                  {% if col.is_active %}Deactivate{% else %}Activate{% endif %}
+                </button>
+              </form>
+              <form method="post" action="{% url 'atelier_admin:collection_delete' col.slug %}" class="m-0" onsubmit="return confirm('Delete {{ col.name.en|escapejs }}? If abayas are assigned, it will be deactivated safely instead.');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-center text-muted py-4">No collections match your filter criteria.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Sign In — LUNA ABAYAS{% endblock %}
+
+{% block content %}
+<section class="luna-auth-wrap">
+  <div class="luna-auth-card">
+    <form method="post" action="{% url 'orders:login' %}">
+      {% csrf_token %}
+      {% if next_url %}
+      <input type="hidden" name="next" value="{{ next_url }}" />
+      {% endif %}
+      <div class="luna-auth-top">
+        <a href="{% url 'catalog:home' %}" class="luna-auth-back mb-4" aria-label="Back to Home">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </a>
+
+        <h1 class="h2 fw-bold mb-1" style="font-family: Georgia, serif;">Welcome Back</h1>
+        <p class="small text-muted mb-4">Enter your email address and password to access your LUNA account.</p>
+
+        {% if checkout_auth_required %}
+        <div class="alert alert-light border small py-2 mb-3 text-plum fw-semibold" role="status">
+          Please sign in or create an account to complete your order. Your shopping cart is saved.
+        </div>
+        {% endif %}
+
+        {% if messages %}
+          {% for message in messages %}
+          {% if 'admin_portal' not in message.tags %}
+          <div class="alert alert-light border small py-2 mb-3 text-danger fw-semibold" role="alert">{{ message }}</div>
+          {% endif %}
+          {% endfor %}
+        {% endif %}
+
+        <div class="luna-auth-field-row mb-3">
+          <input
+            type="email"
+            name="identifier"
+            value="{{ identifier|default:'' }}"
+            class="luna-auth-underline-input"
+            placeholder="Email Address"
+            aria-label="Email Address"
+            autocomplete="email"
+            required
+          />
+        </div>
+
+        <div class="luna-auth-field-row mb-2">
+          <input
+            type="password"
+            name="password"
+            class="luna-auth-underline-input"
+            placeholder="Password"
+            aria-label="Password"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+      </div>
+
+      <div class="luna-auth-cta-row">
+        <button type="submit" class="luna-auth-pill-btn">
+          <span>Sign In</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </form>
+
+    <div class="luna-auth-bottom">
+      <p class="small text-muted mb-2">
+        New to LUNA ABAYAS?
+        <a href="{% url 'orders:signup' %}{% if next_url %}?next={{ next_url|urlencode }}{% endif %}" class="text-plum fw-bold text-decoration-none">Sign Up</a>
+      </p>
+      <p class="small text-muted mb-0">
+        Need some help?
+        <a href="https://wa.me/{{ whatsapp_business_number|default:'97337755046' }}?text=Hello%20LUNA%2C%20I%20need%20assistance%20with%20my%20order." target="_blank" rel="noopener noreferrer" class="text-plum fw-bold text-decoration-none">Contact Us</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

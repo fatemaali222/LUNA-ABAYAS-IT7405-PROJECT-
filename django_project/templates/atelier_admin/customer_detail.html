@@ -1,0 +1,100 @@
+{% extends "atelier_admin/admin_base.html" %}
+
+{% block title %}{{ customer.full_name }} — LUNA Atelier Admin{% endblock %}
+{% block page_heading %}Customer Profile: {{ customer.full_name }}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{% url 'atelier_admin:customers' %}" class="small text-plum text-decoration-none fw-semibold">← Back to Customer Directory</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-4">
+    <div class="luna-admin-card p-3 p-md-4 mb-4">
+      <h2 class="h6 fw-bold mb-3 pb-2 border-bottom">Profile Summary</h2>
+      <dl class="row small mb-0">
+        <dt class="col-5 text-muted">Full Name</dt>
+        <dd class="col-7 fw-semibold">{{ customer.full_name }}</dd>
+        <dt class="col-5 text-muted">Phone</dt>
+        <dd class="col-7 tabular-nums">{{ customer.phone_display|default:customer.phone }}</dd>
+        <dt class="col-5 text-muted">Email</dt>
+        <dd class="col-7">{{ customer.email|default:"—" }}</dd>
+        <dt class="col-5 text-muted">Location</dt>
+        <dd class="col-7">{{ customer.delivery_location|default:customer.country }}</dd>
+        <dt class="col-5 text-muted">Preferred Size</dt>
+        <dd class="col-7">Gulf {{ customer.default_size|default:"54" }}</dd>
+        <dt class="col-5 text-muted">Currency / Lang</dt>
+        <dd class="col-7">{{ customer.currency|default:"BHD" }} · {{ customer.language|default:"en"|upper }}</dd>
+      </dl>
+    </div>
+
+    {% if edit_form %}
+    <div class="luna-admin-card p-3 p-md-4">
+      <h2 class="h6 fw-bold mb-3 pb-2 border-bottom">Edit Contact Details</h2>
+      <form method="post" class="d-flex flex-column gap-2">
+        {% csrf_token %}
+        <div>
+          <label class="form-label small fw-semibold mb-1" for="{{ edit_form.full_name.id_for_label }}">Full Name</label>
+          {{ edit_form.full_name }}
+        </div>
+        <div>
+          <label class="form-label small fw-semibold mb-1" for="{{ edit_form.email.id_for_label }}">Email Address</label>
+          {{ edit_form.email }}
+        </div>
+        <div>
+          <label class="form-label small fw-semibold mb-1" for="{{ edit_form.phone.id_for_label }}">GCC Mobile Number</label>
+          <div class="input-group input-group-sm">
+            {{ edit_form.phone_country }}
+            {{ edit_form.phone }}
+          </div>
+          {% if edit_form.phone.errors %}
+          <div class="small text-danger mt-1">{{ edit_form.phone.errors|join:", " }}</div>
+          {% endif %}
+        </div>
+        <div>
+          <label class="form-label small fw-semibold mb-1" for="{{ edit_form.delivery_location.id_for_label }}">Delivery Location</label>
+          {{ edit_form.delivery_location }}
+        </div>
+        <button type="submit" class="btn btn-sm luna-btn-plum mt-2">Save Contact Changes</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-12 col-lg-8">
+    <div class="luna-admin-card p-3 p-md-4">
+      <h2 class="h6 fw-bold mb-3 pb-2 border-bottom">Order History ({{ orders|length }} order{{ orders|length|pluralize }})</h2>
+      {% if orders %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle small mb-0">
+          <thead>
+            <tr class="text-muted">
+              <th>Order #</th>
+              <th>Items</th>
+              <th>Status</th>
+              <th class="text-end">Total</th>
+              <th class="text-end">Manage</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+            <tr>
+              <td class="fw-bold text-plum tabular-nums">{{ order.order_number }}</td>
+              <td class="tabular-nums">{{ order.item_count }} item{{ order.item_count|pluralize }}</td>
+              <td><span class="luna-cart-spec-badge">{{ order.admin_status|default:"Pending" }}</span></td>
+              <td class="text-end fw-bold tabular-nums">{{ order.total_bhd|floatformat:3 }} BHD</td>
+              <td class="text-end">
+                <a href="{% url 'atelier_admin:order_detail' order.order_number %}" class="btn btn-sm luna-btn-explore">Inspect</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="small text-muted mb-0">This customer has not placed any orders yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,419 @@
+{% extends "base.html" %}
+{% load static luna_currency %}
+
+{% block title %}Checkout — LUNA ABAYAS{% endblock %}
+
+{% block content %}
+<section class="container-xl pt-4 pb-5">
+  <div class="pb-3 mb-4 border-bottom d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-2">
+    <div>
+      <nav aria-label="Breadcrumb" class="mb-1">
+        <ol class="breadcrumb small mb-0">
+          <li class="breadcrumb-item"><a href="{% url 'catalog:home' %}" class="text-decoration-none text-muted">Home</a></li>
+          <li class="breadcrumb-item"><a href="{% url 'orders:cart' %}" class="text-decoration-none text-muted">Shopping Cart</a></li>
+          <li class="breadcrumb-item active text-plum fw-semibold" aria-current="page">Checkout</li>
+        </ol>
+      </nav>
+      <h1 class="h2 fw-bold mb-0">Checkout</h1>
+    </div>
+    <p class="small text-muted mb-0 tabular-nums">{{ cart_item_count }} item{{ cart_item_count|pluralize }} ready for delivery</p>
+  </div>
+
+  {% if checkout_errors %}
+  <div class="alert alert-danger small mb-4" role="alert">
+    <strong>Please review the following details before confirming your order:</strong>
+    <ul class="mb-0 mt-1 ps-3">
+      {% for err in checkout_errors %}
+      <li>{{ err }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <div class="row g-4 align-items-start">
+    <!-- Left Column: Cart Items Summary -->
+    <div class="col-12 col-lg-7">
+      <div class="luna-cart-list-card">
+        <div class="d-flex justify-content-between align-items-center pb-3 mb-3 border-bottom">
+          <span class="small fw-bold text-uppercase text-muted">Order Items</span>
+          <a href="{% url 'orders:cart' %}" class="small text-plum text-decoration-none fw-semibold">Edit Cart</a>
+        </div>
+        <div class="d-flex flex-column gap-3">
+          {% for item in cart_items %}
+          <article class="luna-cart-row">
+            <button
+              type="button"
+              class="luna-cart-thumb is-viewable js-dj-view-abaya"
+              data-viewer-json="{{ item.viewer_json }}"
+              aria-label="View {{ item.name }}"
+              title="View Abaya"
+            >
+              <img src="{{ item.image }}" alt="{{ item.name }}" />
+              <span class="luna-thumb-view-cue">View Abaya</span>
+            </button>
+            <div class="flex-grow-1 min-w-0">
+              <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                <div>
+                  <h2 class="h6 fw-bold mb-1">
+                    <button
+                      type="button"
+                      class="luna-item-name-trigger js-dj-view-abaya"
+                      data-viewer-json="{{ item.viewer_json }}"
+                    >{{ item.name }}</button>
+                  </h2>
+                  <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <span class="luna-cart-spec-badge">Ready-to-Wear</span>
+                    <span class="small text-muted tabular-nums">Qty: {{ item.quantity }}</span>
+                  </div>
+                </div>
+                <div class="text-end">
+                  <div class="fw-bold text-plum tabular-nums">{{ item.line_total_bhd|luna_price:selected_currency }}</div>
+                  <div class="small text-muted tabular-nums">{{ item.unit_price_bhd|luna_price:selected_currency }} each</div>
+                </div>
+              </div>
+
+              <div class="small text-muted">
+                <div><strong>Colour:</strong> {{ item.colour }} · <strong>Fabric:</strong> {{ item.fabric }} · <strong>Size:</strong> Standard Size {{ item.size }}</div>
+                {% if item.include_shila %}
+                <div class="mt-1">
+                  <strong>Shila:</strong> {{ item.shila_size|default:"2.0m" }} · {{ item.shila_colour|default:"Matched" }} (+{{ 3|luna_price:selected_currency }})
+                </div>
+                {% endif %}
+                {% if item.buttons %}
+                <div class="mt-1"><strong>Buttons:</strong> {{ item.buttons }}</div>
+                {% endif %}
+              </div>
+              {% if item.validation_issue %}
+              <div class="alert alert-danger py-1 px-2 small mt-2 mb-0" role="alert">
+                <strong>Stock Notice:</strong> {{ item.validation_issue.message }}
+              </div>
+              {% endif %}
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Order Summary + Delivery & Payment Details -->
+    <div class="col-12 col-lg-5">
+      <aside class="luna-summary-card" aria-label="Checkout summary and delivery details">
+        <div class="d-flex justify-content-between align-items-baseline mb-2">
+          <span class="small text-muted">Subtotal</span>
+          <span id="coSubtotalDisplay" class="small fw-semibold tabular-nums">{{ subtotal_bhd|luna_price:selected_currency }}</span>
+        </div>
+        <div class="d-flex justify-content-between align-items-baseline mb-2">
+          <span class="small text-muted">Delivery (<span id="coCountryLabel">{{ checkout_delivery_meta.name }}</span>)</span>
+          <span id="coDeliveryFeeDisplay" class="small fw-semibold tabular-nums">
+            {% if delivery_fee_bhd == 0 %}Free{% else %}{{ delivery_fee_bhd|luna_price:selected_currency }}{% endif %}
+          </span>
+        </div>
+        <hr class="my-3" />
+        <div class="d-flex justify-content-between align-items-baseline mb-3">
+          <span class="fw-bold">Total Order Price</span>
+          <div class="text-end">
+            <strong id="coTotalDisplay" class="fs-5 text-plum tabular-nums">{{ total_bhd|luna_price:selected_currency }}</strong>
+            {% if selected_currency != 'BHD' %}
+            <div id="coTotalBhdRef" class="small text-muted tabular-nums" style="font-size: 0.72rem;">Charged in BHD: {{ total_bhd|floatformat:3 }} BHD</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <form method="post" action="{% url 'orders:checkout_page' %}" id="lunaCheckoutForm" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="checkout_token" value="{{ form_values.checkout_token }}" />
+
+          <div class="pt-3 mt-2 border-top">
+            <h2 class="small fw-bold text-uppercase text-plum mb-3" style="letter-spacing: 0.08em;">Delivery &amp; Payment Details</h2>
+
+            <!-- Delivery Country -->
+            <div class="mb-3">
+              <label for="coDeliveryCountry" class="form-label small fw-semibold mb-1">Delivery Country</label>
+              <select name="delivery_country" id="coDeliveryCountry" class="form-select form-select-sm" required>
+                {% for c in delivery_countries %}
+                <option value="{{ c.name }}" {% if form_values.delivery_country == c.name %}selected{% endif %}>{{ c.flag }} {{ c.name }}</option>
+                {% endfor %}
+              </select>
+              <div id="coDeliveryNote" class="form-text small text-muted mt-1">
+                {{ checkout_delivery_meta.estimate }} · Standard {{ checkout_delivery_meta.fee_bhd|luna_price:selected_currency }} (Free over {{ checkout_delivery_meta.free_over_bhd|luna_price:selected_currency }})
+              </div>
+            </div>
+
+            <!-- Recipient Name -->
+            <div class="mb-3">
+              <label for="coFullName" class="form-label small fw-semibold mb-1">Full Name <span class="text-danger">*</span></label>
+              <input
+                type="text"
+                name="full_name"
+                id="coFullName"
+                value="{{ form_values.full_name }}"
+                class="form-control form-control-sm {% if form_errors.full_name %}is-invalid{% endif %}"
+                placeholder="Enter recipient full name"
+                required
+              />
+              {% if form_errors.full_name %}
+              <div class="invalid-feedback">{{ form_errors.full_name.0 }}</div>
+              {% endif %}
+            </div>
+
+            <!-- Mobile Number -->
+            <div class="mb-3">
+              <label for="id_phone" class="form-label small fw-semibold mb-1">Mobile Number <span class="text-danger">*</span></label>
+              <div class="input-group input-group-sm">
+                <select name="phone_country" id="id_phone_country" class="form-select form-select-sm" style="max-width: 150px;" aria-label="Country code">
+                  <option value="BH" {% if form_values.phone_country == 'BH' or not form_values.phone_country %}selected{% endif %}>🇧🇭 Bahrain (+973)</option>
+                  <option value="SA" {% if form_values.phone_country == 'SA' %}selected{% endif %}>🇸🇦 Saudi Arabia (+966)</option>
+                  <option value="AE" {% if form_values.phone_country == 'AE' %}selected{% endif %}>🇦🇪 UAE (+971)</option>
+                  <option value="KW" {% if form_values.phone_country == 'KW' %}selected{% endif %}>🇰🇼 Kuwait (+965)</option>
+                  <option value="QA" {% if form_values.phone_country == 'QA' %}selected{% endif %}>🇶🇦 Qatar (+974)</option>
+                  <option value="OM" {% if form_values.phone_country == 'OM' %}selected{% endif %}>🇴🇲 Oman (+968)</option>
+                </select>
+                <input
+                  type="tel"
+                  name="phone"
+                  id="id_phone"
+                  value="{{ form_values.phone }}"
+                  class="form-control form-control-sm {% if form_errors.phone %}is-invalid{% endif %}"
+                  placeholder="3775 5046"
+                  inputmode="numeric"
+                  autocomplete="tel-national"
+                  maxlength="12"
+                  required
+                />
+              </div>
+              {% if form_errors.phone %}
+              <div class="text-danger small mt-1">{{ form_errors.phone.0 }}</div>
+              {% endif %}
+            </div>
+
+            <!-- Delivery Address Section (Saved Addresses + Mandatory Structured New Address) -->
+            <div class="mb-3">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="form-label small fw-semibold mb-0">Delivery Address <span class="text-danger">*</span></span>
+                {% if has_structured_saved_addresses %}
+                <span class="small text-muted" style="font-size: 0.72rem;">Choose saved or enter new</span>
+                {% endif %}
+              </div>
+
+              {% if has_structured_saved_addresses %}
+              <div class="d-flex flex-column gap-2 mb-3" id="coSavedAddressList">
+                {% for addr in saved_addresses %}
+                  {% if addr.is_structured %}
+                  <label class="luna-saved-addr-choice {% if form_values.address_choice == addr.index|stringformat:'s' %}is-selected{% endif %}">
+                    <input
+                      type="radio"
+                      name="address_choice"
+                      value="{{ addr.index }}"
+                      class="form-check-input js-co-addr-radio"
+                      data-country="{{ addr.country }}"
+                      {% if form_values.address_choice == addr.index|stringformat:'s' %}checked{% endif %}
+                    />
+                    <span class="flex-grow-1 min-w-0">
+                      <span class="d-block small fw-bold text-plum">{{ addr.label|default:"Saved Address" }}</span>
+                      <span class="d-block small text-dark">{{ addr.formatted_address }}</span>
+                      {% if addr.recipient or addr.phone_display %}
+                      <span class="d-block text-muted" style="font-size: 0.74rem;">{{ addr.recipient }}{% if addr.phone_display %} · {{ addr.phone_display }}{% endif %}</span>
+                      {% endif %}
+                    </span>
+                  </label>
+                  {% endif %}
+                {% endfor %}
+                <label class="luna-saved-addr-choice {% if form_values.address_choice == 'new' %}is-selected{% endif %}">
+                  <input
+                    type="radio"
+                    name="address_choice"
+                    value="new"
+                    class="form-check-input js-co-addr-radio"
+                    {% if form_values.address_choice == 'new' %}checked{% endif %}
+                  />
+                  <span class="small fw-semibold">Enter a New Delivery Address</span>
+                </label>
+              </div>
+              {% else %}
+              <input type="hidden" name="address_choice" value="new" />
+              {% endif %}
+
+              <div id="coNewAddressFields" class="luna-structured-addr-box {% if has_structured_saved_addresses and form_values.address_choice != 'new' %}d-none{% endif %}">
+                <div class="row g-2">
+                  <div class="col-6">
+                    <label for="coHouseNumber" class="form-label small mb-1">House / Building No. <span class="text-danger">*</span></label>
+                    <input
+                      type="text"
+                      name="house_number"
+                      id="coHouseNumber"
+                      value="{{ form_values.house_number }}"
+                      class="form-control form-control-sm js-co-struct-input {% if form_errors.house_number %}is-invalid{% endif %}"
+                      placeholder="e.g. 179"
+                    />
+                    {% if form_errors.house_number %}<div class="invalid-feedback">{{ form_errors.house_number.0 }}</div>{% endif %}
+                  </div>
+                  <div class="col-6">
+                    <label for="coRoadNumber" class="form-label small mb-1">Road Number <span class="text-danger">*</span></label>
+                    <input
+                      type="text"
+                      name="road_number"
+                      id="coRoadNumber"
+                      value="{{ form_values.road_number }}"
+                      class="form-control form-control-sm js-co-struct-input {% if form_errors.road_number %}is-invalid{% endif %}"
+                      placeholder="e.g. 4603"
+                    />
+                    {% if form_errors.road_number %}<div class="invalid-feedback">{{ form_errors.road_number.0 }}</div>{% endif %}
+                  </div>
+                  <div class="col-6">
+                    <label for="coBlockNumber" class="form-label small mb-1">Block Number <span class="text-danger">*</span></label>
+                    <input
+                      type="text"
+                      name="block_number"
+                      id="coBlockNumber"
+                      value="{{ form_values.block_number }}"
+                      class="form-control form-control-sm js-co-struct-input {% if form_errors.block_number %}is-invalid{% endif %}"
+                      placeholder="e.g. 746"
+                    />
+                    {% if form_errors.block_number %}<div class="invalid-feedback">{{ form_errors.block_number.0 }}</div>{% endif %}
+                  </div>
+                  <div class="col-6">
+                    <label for="coArea" class="form-label small mb-1">Area <span class="text-danger">*</span></label>
+                    <input
+                      type="text"
+                      name="area"
+                      id="coArea"
+                      value="{{ form_values.area }}"
+                      class="form-control form-control-sm js-co-struct-input {% if form_errors.area %}is-invalid{% endif %}"
+                      placeholder="e.g. Riffa"
+                    />
+                    {% if form_errors.area %}<div class="invalid-feedback">{{ form_errors.area.0 }}</div>{% endif %}
+                  </div>
+                  <div class="col-6">
+                    <label for="coCity" class="form-label small mb-1">City <span class="text-danger">*</span></label>
+                    <input
+                      type="text"
+                      name="city"
+                      id="coCity"
+                      value="{{ form_values.city }}"
+                      class="form-control form-control-sm js-co-struct-input {% if form_errors.city %}is-invalid{% endif %}"
+                      placeholder="e.g. Manama"
+                    />
+                    {% if form_errors.city %}<div class="invalid-feedback">{{ form_errors.city.0 }}</div>{% endif %}
+                  </div>
+                  <div class="col-6">
+                    <label for="coCountry" class="form-label small mb-1">Country <span class="text-danger">*</span></label>
+                    <select name="country" id="coCountry" class="form-select form-select-sm js-co-struct-input {% if form_errors.country %}is-invalid{% endif %}">
+                      {% for c in delivery_countries %}
+                      <option value="{{ c.name }}" {% if form_values.country == c.name %}selected{% endif %}>{{ c.name }}</option>
+                      {% endfor %}
+                    </select>
+                    {% if form_errors.country %}<div class="invalid-feedback">{{ form_errors.country.0 }}</div>{% endif %}
+                  </div>
+                </div>
+                <div class="form-text small text-muted mt-2" style="font-size: 0.72rem;">
+                  This address will be saved to your account automatically for future orders.
+                </div>
+              </div>
+            </div>
+
+            <!-- Payment Method -->
+            <div class="mb-4">
+              <label for="coPaymentMethod" class="form-label small fw-semibold mb-1">Payment Method</label>
+              <select name="payment_method" id="coPaymentMethod" class="form-select form-select-sm">
+                <option value="benefitpay" {% if form_values.payment_method == 'benefitpay' %}selected{% endif %}>BenefitPay / Bank Transfer</option>
+                <option value="cod" {% if form_values.payment_method == 'cod' %}selected{% endif %}>Cash on Delivery</option>
+              </select>
+            </div>
+
+            {% if selected_currency != 'BHD' %}
+            <div id="coBhdPaymentNotice" class="alert alert-light border py-2 px-3 small text-muted mb-3">
+              Payments are processed in Bahraini Dinar (BHD). Final charge:
+              <strong id="coBhdPaymentNoticeAmt" class="text-dark tabular-nums">{{ total_bhd|floatformat:3 }} BHD</strong>.
+            </div>
+            {% endif %}
+
+            <button type="submit" class="btn luna-btn-plum w-100 mb-2 py-2" {% if cart_validation and not cart_validation.valid %}disabled{% endif %}>
+              {% if cart_validation and not cart_validation.valid %}Resolve Unavailable Items to Order{% else %}Confirm Order{% endif %}
+            </button>
+            <a href="{% url 'catalog:categories' %}" class="btn luna-btn-explore w-100">Continue Shopping</a>
+          </div>
+        </form>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<script id="coDeliveryCountriesJson" type="application/json">{{ delivery_countries_json|safe }}</script>
+<script>
+(function () {
+  const countries = JSON.parse(document.getElementById("coDeliveryCountriesJson")?.textContent || "[]");
+  const subtotalBhd = Number("{{ subtotal_bhd|default:0 }}") || 0;
+  const deliverySelect = document.getElementById("coDeliveryCountry");
+  const addrCountrySelect = document.getElementById("coCountry");
+  const newAddrBox = document.getElementById("coNewAddressFields");
+  const radios = Array.from(document.querySelectorAll(".js-co-addr-radio"));
+  const structInputs = Array.from(document.querySelectorAll(".js-co-struct-input"));
+
+  function fmtCurrency(bhd) {
+    if (window.lunaFormatPrice) return window.lunaFormatPrice(bhd, false);
+    return Number(bhd || 0).toFixed(3) + " BHD";
+  }
+
+  function updateDeliverySummary(countryName) {
+    const meta = countries.find((c) => c.name === countryName) || countries[0];
+    if (!meta) return;
+    const freeOver = Number(meta.free_over_bhd || 50);
+    const feeBhd = subtotalBhd >= freeOver ? 0 : Number(meta.fee_bhd || 2.5);
+    const totalBhd = subtotalBhd + feeBhd;
+
+    const lbl = document.getElementById("coCountryLabel");
+    const feeEl = document.getElementById("coDeliveryFeeDisplay");
+    const totEl = document.getElementById("coTotalDisplay");
+    const refEl = document.getElementById("coTotalBhdRef");
+    const noticeAmtEl = document.getElementById("coBhdPaymentNoticeAmt");
+    const noteEl = document.getElementById("coDeliveryNote");
+
+    if (lbl) lbl.textContent = meta.name;
+    if (feeEl) feeEl.textContent = feeBhd === 0 ? "Free" : fmtCurrency(feeBhd);
+    if (totEl) totEl.textContent = fmtCurrency(totalBhd);
+    if (refEl) refEl.textContent = "Charged in BHD: " + totalBhd.toFixed(3) + " BHD";
+    if (noticeAmtEl) noticeAmtEl.textContent = totalBhd.toFixed(3) + " BHD";
+    if (noteEl) {
+      noteEl.textContent = meta.estimate + " · Standard " + fmtCurrency(meta.fee_bhd) + " (Free over " + fmtCurrency(freeOver) + ")";
+    }
+  }
+
+  function syncAddressChoice() {
+    if (!radios.length) {
+      structInputs.forEach((inp) => { inp.required = true; });
+      return;
+    }
+    const checked = radios.find((r) => r.checked);
+    const isNew = !checked || checked.value === "new";
+    if (newAddrBox) newAddrBox.classList.toggle("d-none", !isNew);
+    structInputs.forEach((inp) => { inp.required = isNew; });
+    radios.forEach((r) => {
+      const card = r.closest(".luna-saved-addr-choice");
+      if (card) card.classList.toggle("is-selected", r.checked);
+    });
+    if (!isNew && checked && checked.dataset.country && deliverySelect) {
+      deliverySelect.value = checked.dataset.country;
+      updateDeliverySummary(checked.dataset.country);
+    }
+  }
+
+  radios.forEach((r) => r.addEventListener("change", syncAddressChoice));
+  if (deliverySelect) {
+    deliverySelect.addEventListener("change", () => {
+      updateDeliverySummary(deliverySelect.value);
+      if (addrCountrySelect) addrCountrySelect.value = deliverySelect.value;
+    });
+  }
+  if (addrCountrySelect) {
+    addrCountrySelect.addEventListener("change", () => {
+      if (deliverySelect) {
+        deliverySelect.value = addrCountrySelect.value;
+        updateDeliverySummary(addrCountrySelect.value);
+      }
+    });
+  }
+
+  syncAddressChoice();
+})();
+</script>
+{% endblock %}

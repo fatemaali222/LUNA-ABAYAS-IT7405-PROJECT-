@@ -1,0 +1,178 @@
+{% extends "atelier_admin/admin_base.html" %}
+
+{% block title %}Order {{ order.order_number }} — LUNA Atelier Admin{% endblock %}
+{% block page_heading %}Order {{ order.order_number }}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{% url 'atelier_admin:orders' %}" class="small text-plum text-decoration-none fw-semibold">← Back to All Orders</a>
+</div>
+
+<div class="row g-4">
+  <!-- Left Column: Order Items & Immutable Snapshots -->
+  <div class="col-12 col-lg-8">
+    <div class="luna-admin-card p-3 p-md-4 mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 pb-3 mb-3 border-bottom">
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <h2 class="h5 fw-bold text-plum mb-0 tabular-nums">{{ order.order_number }}</h2>
+            <span class="luna-cart-spec-badge">{{ admin_status|default:"Pending" }}</span>
+            {% if order.stock_restored %}
+            <span class="badge text-bg-info">Stock Restored</span>
+            {% endif %}
+          </div>
+          <div class="small text-muted">
+            <strong>{{ order.customer_snapshot.full_name }}</strong>
+            · {{ order.customer_snapshot.phone }}
+            · {{ order.customer_snapshot.address }}
+          </div>
+          {% if order.created_at %}
+          <div class="small text-muted mt-1">
+            Placed: <strong>{{ order.created_at|date:"d M Y, h:i A" }}</strong> <span class="text-muted">(Bahrain Time, UTC+3)</span>
+          </div>
+          {% endif %}
+        </div>
+        <div class="text-end">
+          <div class="fs-5 fw-bold text-plum tabular-nums">{{ order.total_bhd|floatformat:3 }} BHD</div>
+          <div class="small text-muted">
+            Subtotal {{ order.subtotal_bhd|floatformat:3 }} + Delivery {{ order.delivery_charge_bhd|floatformat:3 }} BHD
+          </div>
+        </div>
+      </div>
+
+      <h3 class="h6 fw-bold mb-3">Ordered Abayas ({{ order.item_count }} unit{{ order.item_count|pluralize }})</h3>
+      <div class="d-flex flex-column gap-3">
+        {% for item in order.items %}
+        <div class="border rounded p-3 bg-light">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <div class="d-flex align-items-center gap-2">
+              {% if item.image %}
+              <img src="{{ item.image }}" alt="{{ item.name_en }}" class="luna-thumb-sm" />
+              {% endif %}
+              <div>
+                <div class="fw-bold">
+                  {{ item.name_en }} × {{ item.quantity }}
+                  {% if item.customisation_specs.studioVersion or item.is_bespoke %}
+                  <span class="badge text-bg-dark ms-1">Bespoke Design Studio</span>
+                  {% else %}
+                  <span class="badge text-bg-light border text-dark ms-1">Ready-to-Wear</span>
+                  {% endif %}
+                </div>
+                <div class="small text-muted">Unit: {{ item.unit_price_bhd|floatformat:3 }} BHD</div>
+              </div>
+            </div>
+            <div class="fw-bold text-plum tabular-nums">{{ item.line_total_bhd|floatformat:3 }} BHD</div>
+          </div>
+
+          {% if item.customisation_specs.studioVersion %}
+          {% with spec=item.customisation_specs %}
+          <div class="row g-2 small pt-2 border-top">
+            <div class="col-12 col-md-6">
+              <div><strong>Cut:</strong> {{ spec.cut.label }}</div>
+              <div><strong>Fabric:</strong> {{ spec.fabric.label }}</div>
+              <div><strong>Colour:</strong> {{ spec.colour.label }} ({{ spec.colour.hex }})</div>
+              <div><strong>Sleeves &amp; Cuff:</strong> {{ spec.sleeve.label }} + {{ spec.cuff.label }}</div>
+              <div><strong>Shila:</strong> {{ spec.shila.label }}</div>
+            </div>
+            <div class="col-12 col-md-6">
+              <div><strong>Sizing:</strong> {% if spec.sizing.mode %}{{ spec.sizing.mode|title }}{% if spec.sizing.gulfSize %} (Gulf {{ spec.sizing.gulfSize }}){% endif %}{% if spec.sizing.unit %} · {{ spec.sizing.unit }}{% endif %}{% else %}{{ item.display_size|default:"Not specified" }}{% endif %}</div>
+              {% if spec.sizing.measurements %}
+              <div class="text-muted tabular-nums mt-1">
+                L: {{ spec.sizing.measurements.length }} · Bust: {{ spec.sizing.measurements.bust }} · Hips: {{ spec.sizing.measurements.hips }} · Shoulder: {{ spec.sizing.measurements.shoulder }}
+              </div>
+              {% endif %}
+              <div class="mt-1">
+                <strong>Decorations ({{ spec.decorations|length }}):</strong>
+                {% for dec in spec.decorations %}
+                  {{ dec.label }} [{{ dec.zone }}]{% if not forloop.last %}, {% endif %}
+                {% empty %}
+                  Clean minimalist finish
+                {% endfor %}
+              </div>
+              {% if spec.atelierNotes %}
+              <div class="mt-1"><strong>Customer Notes:</strong> {{ spec.atelierNotes }}</div>
+              {% endif %}
+            </div>
+          </div>
+          {% endwith %}
+          {% else %}
+          <div class="small text-muted pt-2 border-top">
+            Size: <strong>{{ item.display_size|default:"Not specified" }}</strong> · Colour: <strong>{{ item.display_colour|default:"Original" }}</strong> · Fabric: <strong>{{ item.display_fabric|default:"Signature" }}</strong>
+            {% if item.shila_summary %} · Shila: <strong>{{ item.shila_summary }}</strong>{% endif %}
+            {% if item.customisation_specs.buttons %} · Buttons: <strong>{{ item.customisation_specs.buttons }}</strong>{% endif %}
+            {% if item.customisation_specs.notes %}<div class="mt-1"><strong>Customer Notes:</strong> {{ item.customisation_specs.notes }}</div>{% endif %}
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Status Timeline -->
+    <div class="luna-admin-card p-3 p-md-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h3 class="h6 fw-bold mb-0">Status History Timeline</h3>
+        <span class="small text-muted">Bahrain Time (UTC+3)</span>
+      </div>
+      <ul class="list-unstyled mb-0 d-flex flex-column gap-2 small">
+        {% for entry in order.status_history %}
+        <li class="border-start border-2 ps-3 py-1" style="border-color: #502636 !important;">
+          <div class="d-flex flex-wrap justify-content-between gap-2">
+            <strong>{{ entry.status }}</strong>
+            <span class="text-muted">{{ entry.actor|default:"System" }} · {{ entry.updated_at|date:"d M Y, h:i A" }}</span>
+          </div>
+          {% if entry.note %}
+          <div class="text-muted">{{ entry.note }}</div>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <!-- Right Column: Status Action & Staff Internal Notes -->
+  <div class="col-12 col-lg-4">
+    <div class="luna-admin-card p-3 p-md-4 mb-4">
+      <h3 class="h6 fw-bold mb-2">Update Order Status</h3>
+      {% if is_terminal_status %}
+      <div class="alert alert-light border small mb-0">
+        This order is marked as <strong>{{ admin_status|default:"Pending" }}</strong>, which is a final status. No further status transitions are permitted.
+      </div>
+      {% else %}
+      <p class="small text-muted mb-3">
+        Order statuses advance forward only. Setting an order to <strong>Cancelled</strong> automatically restores Ready-to-Wear abaya and Shila stock safely (once only).
+      </p>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="update_status" />
+        <div class="mb-3">
+          <label class="form-label small fw-semibold mb-1" for="{{ status_form.status.id_for_label }}">New Status</label>
+          {{ status_form.status }}
+        </div>
+        <button type="submit" class="btn btn-sm luna-btn-plum w-100">Update Status</button>
+      </form>
+      {% endif %}
+    </div>
+
+    <div class="luna-admin-card p-3 p-md-4">
+      <h3 class="h6 fw-bold mb-3">Internal Atelier Notes (Staff Only)</h3>
+      <form method="post" class="mb-3">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_note" />
+        <div class="mb-2">{{ note_form.note_text }}</div>
+        <button type="submit" class="btn btn-sm luna-btn-explore w-100">Add Internal Note</button>
+      </form>
+      <div class="d-flex flex-column gap-2 small">
+        {% for n in order.internal_notes %}
+        <div class="p-2 rounded bg-light border">
+          <div class="fw-semibold">{{ n.author }} <span class="text-muted fw-normal">· {{ n.created_at|date:"d M Y, h:i A" }}</span></div>
+          <div>{{ n.text }}</div>
+        </div>
+        {% empty %}
+        <p class="text-muted mb-0">No internal notes recorded for this order yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

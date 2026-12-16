@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Sign Up — LUNA ABAYAS{% endblock %}
+
+{% block content %}
+<section class="luna-auth-wrap">
+  <div class="luna-auth-card">
+    <form method="post" action="{% url 'orders:signup' %}">
+      {% csrf_token %}
+      {% if next_url %}
+      <input type="hidden" name="next" value="{{ next_url }}" />
+      {% endif %}
+      <div class="luna-auth-top">
+        <a href="{% url 'orders:login' %}{% if next_url %}?next={{ next_url|urlencode }}{% endif %}" class="luna-auth-back mb-4" aria-label="Back to Sign in">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </a>
+
+        <h1 class="h2 fw-bold mb-1" style="font-family: Georgia, serif;">Sign up</h1>
+        <p class="small text-muted mb-4">Let us know more about you for a tailored LUNA experience.</p>
+
+        {% if checkout_auth_required %}
+        <div class="alert alert-light border small py-2 mb-3 text-plum fw-semibold" role="status">
+          Create an account or sign in to complete your order. Your shopping cart is saved.
+        </div>
+        {% endif %}
+
+        {% if messages %}
+          {% for message in messages %}
+          {% if 'admin_portal' not in message.tags %}
+          <div class="alert alert-light border small py-2 mb-3 text-danger fw-semibold" role="alert">{{ message }}</div>
+          {% endif %}
+          {% endfor %}
+        {% endif %}
+
+        <div class="luna-auth-field-row mb-3">
+          <input
+            type="text"
+            name="full_name"
+            value="{{ full_name|default:'' }}"
+            class="luna-auth-underline-input"
+            placeholder="Enter your full name"
+            required
+          />
+        </div>
+
+        <div class="luna-auth-field-row mb-3">
+          <input
+            type="email"
+            name="email"
+            value="{{ email|default:'' }}"
+            class="luna-auth-underline-input"
+            placeholder="Email address"
+            autocomplete="email"
+            required
+          />
+        </div>
+
+        <div class="luna-auth-field-row mb-3">
+          <select name="country_code" class="border-0 bg-transparent fw-semibold small outline-0" aria-label="Country code">
+            <option value="BH" {% if country_code == 'BH' or country_code == '+973' or not country_code %}selected{% endif %}>🇧🇭 Bahrain (+973)</option>
+            <option value="SA" {% if country_code == 'SA' or country_code == '+966' %}selected{% endif %}>🇸🇦 Saudi Arabia (+966)</option>
+            <option value="AE" {% if country_code == 'AE' or country_code == '+971' %}selected{% endif %}>🇦🇪 UAE (+971)</option>
+            <option value="KW" {% if country_code == 'KW' or country_code == '+965' %}selected{% endif %}>🇰🇼 Kuwait (+965)</option>
+            <option value="QA" {% if country_code == 'QA' or country_code == '+974' %}selected{% endif %}>🇶🇦 Qatar (+974)</option>
+            <option value="OM" {% if country_code == 'OM' or country_code == '+968' %}selected{% endif %}>🇴🇲 Oman (+968)</option>
+          </select>
+          <input
+            type="tel"
+            name="mobile"
+            value="{{ mobile|default:'' }}"
+            class="luna-auth-underline-input"
+            placeholder="3775 5046"
+            inputmode="numeric"
+            autocomplete="tel-national"
+            maxlength="8"
+            required
+          />
+        </div>
+
+        <div class="luna-auth-field-row mb-3">
+          <input
+            type="password"
+            name="password"
+            class="luna-auth-underline-input"
+            placeholder="Password (min. 8 characters)"
+            minlength="8"
+            autocomplete="new-password"
+            required
+          />
+        </div>
+
+        <div class="luna-auth-field-row mb-3">
+          <input
+            type="password"
+            name="confirm_password"
+            class="luna-auth-underline-input"
+            placeholder="Confirm password"
+            minlength="8"
+            autocomplete="new-password"
+            required
+          />
+        </div>
+
+        <div class="text-center mt-3">
+          <button
+            type="button"
+            class="btn btn-link btn-sm text-plum fw-semibold text-decoration-none p-0"
+            data-bs-toggle="collapse"
+            data-bs-target="#djReferralCollapse"
+          >
+            I have a referral code
+          </button>
+        </div>
+
+        <div class="collapse {% if referral_code %}show{% endif %} mt-2" id="djReferralCollapse">
+          <div class="luna-auth-field-row">
+            <input
+              type="text"
+              name="referral_code"
+              value="{{ referral_code|default:'' }}"
+              class="luna-auth-underline-input"
+              placeholder="Referral code (optional)"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="luna-auth-cta-row">
+        <button type="submit" class="luna-auth-pill-btn">
+          <span>Continue</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </form>
+
+    <div class="luna-auth-bottom">
+      <p class="small text-muted mb-0">
+        Already have an account?
+        <a href="{% url 'orders:login' %}{% if next_url %}?next={{ next_url|urlencode }}{% endif %}" class="text-plum fw-bold text-decoration-none">Sign in</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

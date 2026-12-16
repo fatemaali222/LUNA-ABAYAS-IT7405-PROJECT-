@@ -1,0 +1,8 @@
+# LUNA Abayas — MongoDB-Only Django Backend Dependencies (Zero SQLite)
+# Compatible with Python 3.11–3.12, Django 5.2 LTS, and MongoDB 6.0 / 7.0 / 8.0
+Django>=5.2,<5.3
+django-mongodb-backend>=5.2,<5.3
+pymongo>=4.11,<5.0
+python-dotenv>=1.0.1
+Pillow>=10.4.0
+phonenumbers>=8.13,<9.0

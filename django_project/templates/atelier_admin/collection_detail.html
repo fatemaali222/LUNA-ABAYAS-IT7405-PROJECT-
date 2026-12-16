@@ -1,0 +1,140 @@
+{% extends "atelier_admin/admin_base.html" %}
+
+{% block title %}{{ collection.name.en }} — Collections — LUNA Atelier Admin{% endblock %}
+{% block page_heading %}Collection: {{ collection.name.en }}{% endblock %}
+
+{% block content %}
+<div class="luna-admin-card p-3 p-md-4 mb-4">
+  <div class="row g-3 align-items-center">
+    {% if collection.banner_image or collection.cover_image %}
+    <div class="col-12 col-md-4">
+      <img
+        src="{{ collection.banner_image|default:collection.cover_image }}"
+        alt="{{ collection.name.en }}"
+        class="img-fluid rounded border"
+        style="width: 100%; max-height: 170px; object-fit: cover;"
+      />
+    </div>
+    {% endif %}
+    <div class="col-12 {% if collection.banner_image or collection.cover_image %}col-md-8{% endif %}">
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <span class="badge {% if collection.is_active %}text-bg-success{% else %}text-bg-secondary{% endif %}">
+          {% if collection.is_active %}Active on Storefront{% else %}Inactive (Hidden from Storefront){% endif %}
+        </span>
+        {% if collection.is_featured %}
+        <span class="badge text-bg-warning text-dark">★ Featured</span>
+        {% endif %}
+        <span class="badge text-bg-light border text-dark">Display Order: {{ collection.display_order }}</span>
+        <span class="badge text-bg-light border text-dark"><code>{{ collection.slug }}</code></span>
+      </div>
+      {% if collection.description.en %}
+      <p class="small text-muted mb-3">{{ collection.description.en }}</p>
+      {% endif %}
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'atelier_admin:collection_edit' collection.slug %}" class="btn btn-sm luna-btn-plum">Edit Collection Details</a>
+        <a href="{% url 'atelier_admin:product_create' %}" class="btn btn-sm luna-btn-explore">+ Create New Abaya</a>
+        <a href="{% url 'atelier_admin:collections' %}" class="btn btn-sm btn-outline-secondary">← Back to Collections</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Assign Existing Abaya into this Collection -->
+<div class="luna-admin-card p-3 p-md-4 mb-4">
+  <h2 class="h6 fw-bold mb-2">Assign Existing Abaya to {{ collection.name.en }}</h2>
+  {% if assignable_products %}
+  <form method="post" action="{% url 'atelier_admin:collection_assign_product' collection.slug %}" class="row g-2 align-items-end">
+    {% csrf_token %}
+    <input type="hidden" name="target_collection_slug" value="{{ collection.slug }}" />
+    <div class="col-12 col-md-8">
+      <label class="form-label small fw-semibold mb-1">Select Existing Abaya</label>
+      <select name="product_slug" class="form-select form-select-sm" required>
+        <option value="">— Choose an abaya to assign —</option>
+        {% for prod in assignable_products %}
+        <option value="{{ prod.slug }}">
+          {{ prod.name.en }} (Current Collection: {{ prod.collection_name }} · {{ prod.price_bhd|floatformat:3 }} BHD · Stock: {{ prod.stock_quantity }})
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-md-4">
+      <button type="submit" class="btn btn-sm luna-btn-plum w-100">Assign to Collection</button>
+    </div>
+  </form>
+  {% else %}
+  <p class="small text-muted mb-0">All existing abayas in the catalogue are already assigned to this collection.</p>
+  {% endif %}
+</div>
+
+<!-- Abayas Assigned to this Collection -->
+<div class="luna-admin-card p-3 p-md-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h2 class="h6 fw-bold mb-0">Assigned Abayas ({{ assigned_products|length }})</h2>
+      <span class="small text-muted">Move an abaya to another collection or remove it from this collection without deleting the product.</span>
+    </div>
+  </div>
+
+  {% if assigned_products %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle small mb-0">
+      <thead>
+        <tr class="text-muted">
+          <th>Abaya</th>
+          <th>Category</th>
+          <th>Price</th>
+          <th>Stock</th>
+          <th>Move to Another Collection</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for prod in assigned_products %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              {% if prod.images.0 %}
+              <img src="{{ prod.images.0 }}" alt="{{ prod.name.en }}" class="luna-thumb-sm" />
+              {% endif %}
+              <div>
+                <div class="fw-bold">{{ prod.name.en }}</div>
+                <div class="text-muted">{{ prod.material }} · {{ prod.style }}</div>
+              </div>
+            </div>
+          </td>
+          <td>{{ prod.category_name }}</td>
+          <td class="fw-bold tabular-nums">{{ prod.price_bhd|floatformat:3 }} BHD</td>
+          <td class="tabular-nums">{{ prod.stock_quantity }} pcs</td>
+          <td>
+            <form method="post" action="{% url 'atelier_admin:collection_assign_product' collection.slug %}" class="d-flex gap-1 m-0">
+              {% csrf_token %}
+              <input type="hidden" name="product_slug" value="{{ prod.slug }}" />
+              <select name="target_collection_slug" class="form-select form-select-sm" style="max-width: 210px;">
+                {% for other in all_collections %}
+                {% if other.slug != collection.slug %}
+                <option value="{{ other.slug }}">{{ other.name.en }}</option>
+                {% endif %}
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-sm btn-outline-secondary">Move</button>
+            </form>
+          </td>
+          <td class="text-end">
+            <div class="d-inline-flex gap-1">
+              <a href="{% url 'atelier_admin:product_edit' prod.slug %}" class="btn btn-sm luna-btn-explore">Edit</a>
+              <form method="post" action="{% url 'atelier_admin:collection_remove_product' collection.slug prod.slug %}" class="m-0" onsubmit="return confirm('Remove {{ prod.name.en|escapejs }} from {{ collection.name.en|escapejs }}? The abaya itself will NOT be deleted.');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="small text-muted mb-0">No abayas are currently assigned to this collection.</p>
+  {% endif %}
+</div>
+{% endblock %}

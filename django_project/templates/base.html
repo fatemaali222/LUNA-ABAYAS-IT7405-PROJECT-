@@ -1,0 +1,492 @@
+{% load static luna_currency %}
+<!doctype html>
+<html lang="{{ selected_language|default:'en' }}" dir="{% if selected_language == 'ar' %}rtl{% else %}ltr{% endif %}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}LUNA ABAYAS — Timeless Luxury Abayas{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="{% static 'css/abaya.css' %}" />
+  </head>
+  <body class="luna-body">
+    <header class="luna-topbar sticky-top">
+      <div class="container-xl luna-topbar-inner d-flex align-items-center justify-content-between py-2">
+        <!-- Left: Delivery To -->
+        <div class="luna-delivery-wrap" id="lunaDeliveryWrap">
+          <button
+            type="button"
+            id="lunaDeliveryToggleBtn"
+            class="luna-delivery-pill"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            aria-controls="lunaDeliveryDropdown"
+            aria-label="Choose GCC delivery country"
+          >
+            <span class="d-flex flex-column text-start">
+              <span class="luna-delivery-label d-block">Delivery To</span>
+              <span class="luna-delivery-country d-inline-flex align-items-center gap-1">
+                <span id="lunaDeliveryFlag" class="luna-delivery-flag" aria-hidden="true">{{ selected_country_meta.flag|default:"🇧🇭" }}</span>
+                <span id="lunaDeliveryCountry">{{ selected_country_meta.name|default:"Bahrain" }}</span>
+                <svg class="luna-delivery-chevron" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </span>
+            </span>
+          </button>
+
+          <div
+            id="lunaDeliveryDropdown"
+            class="luna-delivery-dropdown"
+            role="listbox"
+            aria-label="Select GCC delivery country"
+            data-api-url="{% url 'orders:api_set_delivery_country' %}"
+          >
+            <div class="luna-delivery-dd-header">Select GCC Delivery Country</div>
+            <div class="luna-delivery-dd-list">
+              {% for country in delivery_countries %}
+              <button
+                type="button"
+                class="luna-delivery-dd-item js-delivery-country-item {% if selected_country_meta.name == country.name %}is-active{% endif %}"
+                data-country="{{ country.name }}"
+                data-flag="{{ country.flag }}"
+                data-detail-note="{{ country.detail_note }}"
+                role="option"
+                aria-selected="{% if selected_country_meta.name == country.name %}true{% else %}false{% endif %}"
+              >
+                <span class="luna-delivery-dd-flag" aria-hidden="true">{{ country.flag }}</span>
+                <span class="flex-grow-1 min-w-0">
+                  <span class="luna-delivery-dd-name">{{ country.name }}</span>
+                  <span class="luna-delivery-dd-meta">{{ country.shipping_note }}</span>
+                </span>
+                <span class="luna-delivery-dd-check {% if selected_country_meta.name != country.name %}d-none{% endif %}" aria-hidden="true">✓</span>
+              </button>
+              {% endfor %}
+            </div>
+            <form method="post" action="{% url 'orders:set_delivery_country' %}" id="lunaDeliveryFallbackForm" class="d-none">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+              <input type="hidden" name="country" id="lunaDeliveryFallbackCountry" value="{{ selected_country_meta.name|default:'Bahrain' }}" />
+            </form>
+          </div>
+        </div>
+
+        <!-- Center: LUNA ABAYAS Brand -->
+        <a href="{% url 'catalog:home' %}" class="luna-header-brand text-decoration-none">LUNA ABAYAS</a>
+
+        <!-- Right: Search & Wishlist Circles -->
+        <div class="d-flex align-items-center gap-2">
+          <a href="{% url 'catalog:categories' %}" class="luna-search-circle" aria-label="Search abayas">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </a>
+          <a href="{% url 'orders:wishlist' %}" class="luna-search-circle position-relative" aria-label="Open Wishlist">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+            <span class="luna-header-badge js-wishlist-count-badge {% if not wishlist_count %}d-none{% endif %}">{{ wishlist_count|default:0 }}</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="luna-main">{% block content %}{% endblock %}</main>
+
+    <footer class="luna-footer pt-5">
+      <div class="container-xl">
+        <div class="row g-4 pb-4 luna-footer-top">
+          <div class="col-12 col-lg-3 luna-footer-brand-col">
+            <div class="luna-footer-logo mb-3">
+              <span class="luna-logo-main d-block">L U N A</span>
+              <span class="luna-logo-sub d-block">A B A Y A S</span>
+            </div>
+            <p class="small mb-0" style="color: rgba(255,255,255,0.72);">Timeless modest silhouettes crafted in Bahrain.</p>
+          </div>
+          <div class="col-6 col-md-3 col-lg-2">
+            <h3 class="luna-footer-col-title mb-2">Shop</h3>
+            <ul class="list-unstyled luna-footer-list">
+              <li><a href="{% url 'catalog:categories' %}">All Abayas</a></li>
+              <li><a href="{% url 'catalog:categories' %}?new_arrival=1">New Arrivals</a></li>
+              <li><a href="{% url 'catalog:categories' %}?best_seller=1">Best Sellers</a></li>
+            </ul>
+          </div>
+          <div class="col-6 col-md-3 col-lg-3">
+            <h3 class="luna-footer-col-title mb-2">Collections</h3>
+            <ul class="list-unstyled luna-footer-list">
+              <li><a href="{% url 'catalog:categories' %}?collection=summer">Summer Collection</a></li>
+              <li><a href="{% url 'catalog:categories' %}?collection=winter">Winter Collection</a></li>
+              <li><a href="{% url 'catalog:categories' %}?collection=university">University Collection</a></li>
+              <li><a href="{% url 'catalog:categories' %}?collection=wedding">Wedding Collection</a></li>
+              <li><a href="{% url 'catalog:categories' %}?collection=eid">Eid Collection</a></li>
+              <li><a href="{% url 'catalog:categories' %}?collection=ramadan">Ramadan Collection</a></li>
+            </ul>
+          </div>
+          <div class="col-6 col-md-3 col-lg-2">
+            <h3 class="luna-footer-col-title mb-2">Account</h3>
+            <ul class="list-unstyled luna-footer-list">
+              <li><a href="{% url 'orders:wishlist' %}">My Wishlist</a></li>
+              <li><a href="{% url 'orders:cart' %}">Shopping Cart</a></li>
+              <li><a href="{% url 'orders:account' %}">My Account</a></li>
+            </ul>
+          </div>
+          <div class="col-6 col-md-3 col-lg-2">
+            <h3 class="luna-footer-col-title mb-2">Customer Service</h3>
+            <ul class="list-unstyled luna-footer-list">
+              <li>
+                <a href="https://wa.me/{{ whatsapp_business_number|default:'97337755046' }}?text=Hello%20LUNA%2C%20I%20need%20assistance%20with%20my%20order." target="_blank" rel="noopener noreferrer" class="d-inline-flex align-items-center gap-1">
+                  <svg width="16" height="16" viewBox="0 0 32 32" fill="none" class="luna-wa-logo" aria-hidden="true">
+                    <circle cx="16" cy="16" r="15" fill="#25D366" />
+                    <path fill="#FFFFFF" d="M23.56 19.34c-.33-.17-1.97-.97-2.27-1.08-.3-.11-.52-.17-.74.17-.22.33-.86 1.08-1.05 1.3-.19.22-.39.25-.72.08-.33-.17-1.4-.52-2.67-1.65-.99-.88-1.66-1.97-1.85-2.3-.19-.33-.02-.51.15-.68.15-.15.33-.39.5-.58.17-.19.22-.33.33-.55.11-.22.06-.42-.03-.58-.08-.17-.74-1.79-1.02-2.45-.27-.65-.54-.56-.74-.57h-.64c-.22 0-.58.08-.88.42-.3.33-1.16 1.13-1.16 2.76 0 1.63 1.19 3.21 1.35 3.43.17.22 2.34 3.57 5.66 5.01.79.34 1.41.55 1.89.7.79.25 1.52.22 2.09.13.64-.1 1.97-.81 2.24-1.59.28-.78.28-1.44.19-1.59-.08-.13-.3-.22-.63-.38zM16.03 6.5c-5.25 0-9.52 4.26-9.52 9.51 0 1.68.44 3.31 1.27 4.75L6.42 25.7l5.07-1.33a9.47 9.47 0 0 0 4.54 1.16h.01c5.24 0 9.51-4.26 9.51-9.51 0-2.54-.99-4.93-2.79-6.72a9.46 9.46 0 0 0-6.73-2.8zm0 17.42h-.01a7.9 7.9 0 0 1-4.03-1.1l-.29-.17-3.01.79.8-2.93-.19-.3a7.88 7.88 0 0 1-1.21-4.2c0-4.36 3.55-7.91 7.93-7.91 2.12 0 4.11.83 5.6 2.32a7.87 7.87 0 0 1 2.32 5.6c0 4.36-3.55 7.9-7.92 7.9z" />
+                  </svg>
+                  <span>WhatsApp Support</span>
+                </a>
+              </li>
+              <li><a href="{% url 'orders:account' %}?section=tracking">Order Tracking</a></li>
+            </ul>
+          </div>
+        </div>
+        <hr class="luna-footer-divider my-3" />
+        <div class="pb-4 luna-footer-bottom">© 2026 LUNA. All rights reserved.</div>
+      </div>
+    </footer>
+
+    <!-- 4-Item Floating Bottom Navigation ONLY: Home | Category | Cart | Account (Screenshot 1 & 7) -->
+    <nav class="luna-bottom-nav" aria-label="Bottom navigation">
+      <a href="{% url 'catalog:home' %}" class="luna-bottom-tab {% if request.resolver_match.url_name == 'home' %}is-active{% endif %}">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        <span>Home</span>
+      </a>
+      <a href="{% url 'catalog:categories' %}" class="luna-bottom-tab {% if request.resolver_match.url_name == 'categories' %}is-active{% endif %}">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+        </svg>
+        <span>Category</span>
+      </a>
+      <a href="{% url 'orders:cart' %}" class="luna-bottom-tab {% if request.resolver_match.url_name == 'cart' %}is-active{% endif %}">
+        <span class="position-relative d-inline-flex">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span class="luna-cart-dot js-cart-count-badge {% if not cart_item_count %}d-none{% endif %}">{{ cart_item_count|default:0 }}</span>
+        </span>
+        <span>Cart</span>
+      </a>
+      <a href="{% url 'orders:account' %}" class="luna-bottom-tab {% if request.resolver_match.url_name == 'account' %}is-active{% endif %}">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        <span>Account</span>
+      </a>
+    </nav>
+
+    <!-- Compact 2-Column Product Detail Overlay Modal (Screenshots 3, 4, 5) -->
+    <div id="lunaProductOverlay" class="luna-pd-overlay-backdrop" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+      <div class="luna-pd-overlay-dialog">
+        <!-- Left Column: Fixed Tall Photo Stage + Zoom + Prev/Next + Front|Side|Back -->
+        <div class="luna-pd-ov-left">
+          <div id="ovStage" class="luna-pd-ov-stage" title="Click image to zoom">
+            <button type="button" id="ovZoomBtn" class="luna-pd-ov-zoom-btn" aria-label="Zoom image">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                <line x1="11" y1="8" x2="11" y2="14"></line>
+                <line x1="8" y1="11" x2="14" y2="11"></line>
+              </svg>
+              <span>Zoom</span>
+            </button>
+            <button type="button" id="ovPrevAngle" class="luna-pd-ov-nav-arrow is-prev" aria-label="Previous view">‹</button>
+            <img id="ovMainImg" src="" alt="Selected abaya" />
+            <button type="button" id="ovNextAngle" class="luna-pd-ov-nav-arrow is-next" aria-label="Next view">›</button>
+          </div>
+          <div class="luna-pd-ov-stage-footer">
+            <div class="luna-pd-ov-angle-pill" role="group" aria-label="Abaya view angle">
+              <button type="button" class="luna-pd-ov-angle-btn js-ov-angle is-active" data-angle="front">Front</button>
+              <button type="button" class="luna-pd-ov-angle-btn js-ov-angle" data-angle="side">Side</button>
+              <button type="button" class="luna-pd-ov-angle-btn js-ov-angle" data-angle="back">Back</button>
+            </div>
+            <div class="luna-pd-ov-caption">Tap image to zoom · Swipe or select Front, Side, Back</div>
+          </div>
+        </div>
+
+        <!-- Right Column: Sticky Header + Scrollable Options + Sticky CTA -->
+        <div class="luna-pd-ov-right">
+          <div class="luna-pd-ov-header">
+            <div class="d-flex align-items-start justify-content-between gap-2">
+              <div class="min-w-0">
+                <div id="ovEyebrow" class="luna-pd-ov-eyebrow">NIDA · OPEN ABAYA</div>
+                <h2 id="ovTitle" class="luna-pd-ov-title">Abaya</h2>
+              </div>
+              <div class="d-flex align-items-start gap-2 flex-shrink-0">
+                <div class="text-end">
+                  <span id="ovStatusPill" class="luna-pd-ov-status-pill is-in">In Stock</span>
+                  <div id="ovPrice" class="luna-pd-ov-price tabular-nums mt-1">34 BHD</div>
+                </div>
+                <button type="button" id="ovCloseBtn" class="luna-pd-ov-close" aria-label="Close product overlay">✕</button>
+              </div>
+            </div>
+            <div id="ovDeliveryBar" class="luna-pd-ov-delivery-bar js-live-delivery-text">
+              <span aria-hidden="true">{{ selected_country_meta.flag|default:"🇧🇭" }}</span>
+              <span>Delivery to <strong>{{ selected_country_meta.name|default:"Bahrain" }}</strong> · {{ selected_country_meta.detail_note }}</span>
+            </div>
+            <div id="ovSoldOutBanner" class="luna-pd-ov-soldout-banner d-none" role="alert"></div>
+          </div>
+
+          <div class="luna-pd-ov-scroll">
+            <!-- Fabric Colour Card -->
+            <div class="luna-pd-ov-card">
+              <div class="luna-pd-ov-card-head">
+                <span class="luna-pd-ov-card-title">Fabric Colour</span>
+                <span id="ovSelectedColourName" class="luna-pd-ov-card-meta">Midnight Black</span>
+              </div>
+              <div id="ovColourGrid" class="luna-pd-ov-colour-row"></div>
+            </div>
+
+            <!-- Gulf Size (50–62) Card -->
+            <div class="luna-pd-ov-card">
+              <div class="luna-pd-ov-card-head">
+                <span class="luna-pd-ov-card-title">Gulf Size (50–62)</span>
+                <button type="button" id="ovMeasurementGuideBtn" class="luna-pd-ov-link-btn">Measurement Guide</button>
+              </div>
+              <div id="ovStandardSizePanel">
+                <div id="ovSizeGrid" class="luna-pd-ov-size-row"></div>
+                <div class="small text-muted mt-2" style="font-size: 0.7rem;">
+                  Standard Gulf lengths in inches (50 Petite · 54 Standard · 58–62 Tall).
+                </div>
+              </div>
+            </div>
+
+            <!-- Shila Card (+3 BHD, Match or Choose Your Own, 4 Size Cards, ZERO warehouse metres) -->
+            <div id="ovShilaSection" class="luna-pd-ov-card">
+              <div class="luna-pd-ov-card-head">
+                <span class="luna-pd-ov-card-title">Shila</span>
+                <span id="ovShilaPriceMeta" class="luna-pd-ov-card-meta">+{{ 3|luna_price_compact:selected_currency }}</span>
+              </div>
+              <div class="luna-seg-tabs">
+                <button type="button" class="luna-seg-tab js-ov-shila-toggle is-active" data-include="1">Include Shila</button>
+                <button type="button" class="luna-seg-tab js-ov-shila-toggle" data-include="0">Without Shila</button>
+              </div>
+              <div id="ovShilaBody">
+                <div class="luna-pd-ov-card-head mb-2 mt-2">
+                  <span class="luna-pd-ov-card-title" style="font-size: 0.78rem;">Shila Colour</span>
+                </div>
+                <div class="luna-seg-tabs">
+                  <button type="button" class="luna-seg-tab js-ov-shila-mode is-active" data-shila-mode="match">Match Shila Colour with Abaya</button>
+                  <button type="button" class="luna-seg-tab js-ov-shila-mode" data-shila-mode="choose-own-colour">Choose Your Own Shila Colour</button>
+                </div>
+                <div id="ovShilaAutoMatchBox" class="luna-shila-automatch-box"></div>
+                <div id="ovShilaMatchAlert" class="luna-shila-alert-box d-none"></div>
+                <div id="ovShilaOwnGrid" class="luna-shila-swatch-grid mb-3 d-none"></div>
+
+                <div class="luna-pd-ov-card-head mb-2 mt-2">
+                  <span class="luna-pd-ov-card-title" style="font-size: 0.78rem;">Shila Size</span>
+                  <span id="ovShilaSizeLabel" class="luna-pd-ov-card-meta">2.0m Standard Drape</span>
+                </div>
+                <div id="ovShilaSizeGrid" class="luna-shila-size-grid"></div>
+              </div>
+            </div>
+
+            <!-- Buttons Card -->
+            <div id="ovButtonsSection" class="luna-pd-ov-card">
+              <div class="luna-pd-ov-card-head">
+                <span class="luna-pd-ov-card-title">Buttons</span>
+                <span class="luna-pd-ov-card-meta">Hidden Snap Fastening</span>
+              </div>
+              <div class="luna-snap-list">
+                <button type="button" class="luna-snap-option js-ov-snap-btn" data-buttons="No Buttons">
+                  <span>No Buttons</span><span class="luna-snap-option-tag">Included</span>
+                </button>
+                <button type="button" class="luna-snap-option js-ov-snap-btn" data-buttons="One Button">
+                  <span>One Button</span><span class="luna-snap-option-tag">Included</span>
+                </button>
+                <button type="button" class="luna-snap-option js-ov-snap-btn is-active" data-buttons="Full Buttons">
+                  <span>Full Buttons</span><span class="luna-snap-option-tag">Included</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Quantity Card -->
+            <div id="ovQuantitySection" class="luna-pd-ov-card mb-1">
+              <div class="d-flex align-items-center justify-content-between">
+                <span class="luna-pd-ov-card-title">Quantity</span>
+                <div class="luna-qty-stepper" role="group" aria-label="Select quantity">
+                  <button type="button" id="ovQtyDec" class="luna-qty-btn" aria-label="Decrease quantity">−</button>
+                  <span id="ovQtyVal" class="luna-qty-val tabular-nums">1</span>
+                  <button type="button" id="ovQtyInc" class="luna-qty-btn" aria-label="Increase quantity">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="luna-pd-ov-footer">
+            <button type="button" id="ovCtaBtn" class="luna-pd-ov-cta">Add to Cart</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full-Screen Image Zoom Lightbox (Unified Zoom Controller shared with Purchased Abaya Viewer) -->
+    <div id="lunaZoomLightbox" class="luna-zoom-lightbox" role="dialog" aria-modal="true" aria-label="Enlarged abaya view">
+      <div class="luna-zoom-lb-shell">
+        <div class="luna-zoom-lb-header">
+          <span id="lunaZoomLbTitle" class="luna-viewer-stage-pill">Abaya Preview</span>
+          <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end">
+            <div class="luna-viewer-zoom-controls" role="toolbar" aria-label="Image zoom controls">
+              <button type="button" id="lunaZoomLbOut" class="luna-viewer-zoom-btn" aria-label="Zoom out">−</button>
+              <span id="lunaZoomLbPct" class="luna-viewer-zoom-pct tabular-nums">100%</span>
+              <button type="button" id="lunaZoomLbIn" class="luna-viewer-zoom-btn" aria-label="Zoom in">+</button>
+              <button type="button" id="lunaZoomLbReset" class="luna-viewer-zoom-btn is-text" aria-label="Reset zoom">Reset</button>
+            </div>
+            <button type="button" id="lunaZoomLbClose" class="luna-zoom-lb-close-btn" aria-label="Close enlarged view">Close ✕</button>
+          </div>
+        </div>
+        <div id="lunaZoomLbViewport" class="luna-zoom-lb-viewport" title="Click image to zoom">
+          <button type="button" id="lunaZoomLbPrev" class="luna-zoom-lb-nav is-prev d-none" aria-label="Previous angle">‹</button>
+          <div id="lunaZoomLbTransformLayer" class="luna-viewer-transform-layer">
+            <img id="lunaZoomLbImg" src="" alt="Enlarged abaya photograph" class="luna-viewer-photo-img" draggable="false" />
+          </div>
+          <button type="button" id="lunaZoomLbNext" class="luna-zoom-lb-nav is-next d-none" aria-label="Next angle">›</button>
+        </div>
+        <div class="luna-zoom-lb-footer">
+          <span class="luna-viewer-zoom-hint">Click image to zoom · Drag when zoomed to inspect details</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Measurement Guide Modal (Illustration with Zoom / Pan / Reset + Gulf Size Chart) -->
+    <div class="modal fade" id="lunaMeasurementGuideModal" tabindex="-1" aria-labelledby="lunaMeasurementGuideTitle" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+          <div class="modal-header border-bottom" style="background: var(--luna-off-white);">
+            <div>
+              <h2 class="h6 fw-bold text-plum mb-0" id="lunaMeasurementGuideTitle">LUNA Abaya Measurement Guide</h2>
+              <p class="small text-muted mb-0">Standard Gulf lengths (50–62) and visual measurement reference.</p>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body p-3 p-md-4 small">
+            <!-- Interactive Zoomable Measurement Reference Illustration -->
+            <div class="luna-mg-viewer mb-3">
+              <div class="luna-mg-toolbar">
+                <span class="small fw-semibold text-plum">Abaya Measurement Diagram</span>
+                <div class="luna-viewer-zoom-controls" role="toolbar" aria-label="Measurement guide zoom controls">
+                  <button type="button" id="mgZoomOut" class="luna-viewer-zoom-btn" aria-label="Zoom out measurement guide">−</button>
+                  <span id="mgZoomPct" class="luna-viewer-zoom-pct tabular-nums">100%</span>
+                  <button type="button" id="mgZoomIn" class="luna-viewer-zoom-btn" aria-label="Zoom in measurement guide">+</button>
+                  <button type="button" id="mgZoomReset" class="luna-viewer-zoom-btn is-text" aria-label="Reset measurement guide zoom">Reset</button>
+                </div>
+              </div>
+              <div id="mgViewport" class="luna-mg-viewport" title="Click or use + / − to zoom, drag to pan">
+                <div id="mgTransformLayer" class="luna-mg-transform-layer">
+                  <img
+                    id="mgGuideImg"
+                    src="{% static 'images/abaya_measurement_guide.jpg' %}"
+                    alt="LUNA Abaya Measurement Guide showing Total Length, Shoulder Width, Bust Width, Sleeve Length, Armhole Depth, Wrist Opening, and Hem Width"
+                    class="luna-mg-img"
+                    draggable="false"
+                  />
+                </div>
+              </div>
+              <div class="luna-mg-caption">Click image or use + / − to zoom · Drag when zoomed to inspect measurement labels</div>
+            </div>
+
+            <div class="table-responsive mb-3">
+              <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Gulf Size</th>
+                    <th>Abaya Length (in / cm)</th>
+                    <th>Recommended Height</th>
+                    <th>Bust (cm)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="fw-semibold">50</td><td>50 in / 127 cm</td><td>150–155 cm (Petite)</td><td>102–106 cm</td></tr>
+                  <tr><td class="fw-semibold">52</td><td>52 in / 132 cm</td><td>155–160 cm</td><td>106–112 cm</td></tr>
+                  <tr><td class="fw-semibold">54</td><td>54 in / 137 cm</td><td>160–165 cm (Standard)</td><td>112–118 cm</td></tr>
+                  <tr><td class="fw-semibold">56</td><td>56 in / 142 cm</td><td>165–170 cm</td><td>118–124 cm</td></tr>
+                  <tr><td class="fw-semibold">58</td><td>58 in / 147 cm</td><td>170–175 cm (Tall)</td><td>124–130 cm</td></tr>
+                  <tr><td class="fw-semibold">60</td><td>60 in / 152 cm</td><td>175–180 cm</td><td>130–136 cm</td></tr>
+                  <tr><td class="fw-semibold">62</td><td>62 in / 157 cm</td><td>180+ cm</td><td>136–142 cm</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="row g-2 text-muted">
+              <div class="col-12 col-md-6"><strong>Total Length:</strong> Measure straight from shoulder point to floor with preferred footwear.</div>
+              <div class="col-12 col-md-6"><strong>Bust Width:</strong> Measure across the fullest part keeping the tape comfortable and relaxed.</div>
+              <div class="col-12 col-md-6"><strong>Shoulder Width:</strong> Measure across the upper back from outer shoulder seam to seam.</div>
+              <div class="col-12 col-md-6"><strong>Sleeve Length:</strong> Measure from shoulder seam along the outer arm to the wrist bone.</div>
+            </div>
+          </div>
+          <div class="modal-footer py-2 border-top" style="background: var(--luna-off-white);">
+            <button type="button" class="btn btn-sm luna-btn-explore" data-bs-dismiss="modal">Close Guide</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shared Reusable View My Abaya Showcase Modal (Cart & Orders) -->
+    <div class="modal fade luna-viewer-modal" id="lunaAbayaViewerModal" tabindex="-1" aria-labelledby="djAbayaViewerTitle" aria-hidden="true">
+      <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable luna-viewer-dialog">
+        <div class="modal-content luna-viewer-content">
+          <div class="modal-body p-0">
+            <button type="button" class="btn-close luna-viewer-close" data-bs-dismiss="modal" aria-label="Close abaya preview"></button>
+            <div class="luna-viewer-layout">
+              <div class="luna-viewer-stage-col">
+                <div class="luna-viewer-stage-toolbar">
+                  <span id="djAbayaViewerStageLabel" class="luna-viewer-stage-pill">Preview</span>
+                  <div class="luna-viewer-zoom-controls" role="toolbar" aria-label="Image zoom controls">
+                    <button type="button" id="djViewerZoomOut" class="luna-viewer-zoom-btn" aria-label="Zoom out">−</button>
+                    <span id="djViewerZoomPct" class="luna-viewer-zoom-pct tabular-nums">100%</span>
+                    <button type="button" id="djViewerZoomIn" class="luna-viewer-zoom-btn" aria-label="Zoom in">+</button>
+                    <button type="button" id="djViewerZoomReset" class="luna-viewer-zoom-btn is-text" aria-label="Reset zoom">Reset</button>
+                  </div>
+                </div>
+                <div id="djViewerViewport" class="luna-viewer-viewport" title="Click image to zoom">
+                  <div id="djViewerTransformLayer" class="luna-viewer-transform-layer">
+                    <div id="djViewerVisualHost" class="luna-viewer-visual-host"></div>
+                  </div>
+                </div>
+                <div class="luna-viewer-stage-footer">
+                  <p class="luna-viewer-zoom-hint mb-0">Click image to zoom · Drag when zoomed to inspect details</p>
+                </div>
+              </div>
+              <div class="luna-viewer-details-col">
+                <div class="luna-viewer-details-body">
+                  <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <span id="djAbayaViewerContext" class="luna-viewer-context-badge">Selected Abaya</span>
+                    <span id="djAbayaViewerRoute" class="luna-cart-spec-badge">Ready-to-Wear</span>
+                  </div>
+                  <div id="djAbayaViewerOrderMeta" class="luna-viewer-order-meta d-none"></div>
+                  <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 pb-3 mb-3 border-bottom">
+                    <h2 id="djAbayaViewerTitle" class="luna-viewer-title mb-0">Abaya</h2>
+                    <div id="djAbayaViewerPrice" class="text-end"></div>
+                  </div>
+                  <div id="djAbayaViewerSpecs" class="luna-viewer-specs-grid"></div>
+                  <div id="djAbayaViewerNotes" class="mt-3"></div>
+                </div>
+                <div class="luna-viewer-details-footer">
+                  <button type="button" id="djAbayaViewerReturnBtn" class="btn luna-btn-explore w-100" data-bs-dismiss="modal">Close Preview</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script id="lunaCurrencyMetaJson" type="application/json">{{ currency_json|default:'{"code":"BHD","rate":1,"decimals":3}'|safe }}</script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/luna_storefront.js' %}"></script>
+    <script src="{% static 'js/luna_phone_validation.js' %}"></script>
+  </body>
+</html>

@@ -1,0 +1,724 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Custom Tailoring Studio — LUNA ABAYAS{% endblock %}
+
+{% block content %}
+<section class="container-xl pt-4 pb-5">
+  <div class="pb-3 mb-4 border-bottom d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-2">
+    <div>
+      <nav aria-label="Breadcrumb" class="mb-1">
+        <ol class="breadcrumb small mb-0">
+          <li class="breadcrumb-item"><a href="{% url 'catalog:home' %}" class="text-decoration-none text-muted">Home</a></li>
+          <li class="breadcrumb-item active text-plum fw-semibold" aria-current="page">Custom Tailoring Studio</li>
+        </ol>
+      </nav>
+      <h1 class="h2 fw-bold luna-serif text-plum mb-1">Custom Tailoring Studio</h1>
+      <p class="small text-muted mb-0">Design your made-to-order abaya with our Bahrain atelier — silhouette cut, luxury fabric, sleeves, finishing details, measurements, and matching Shila.</p>
+    </div>
+    <a href="{% url 'catalog:categories' %}" class="btn btn-sm luna-btn-explore">Browse Ready-to-Wear</a>
+  </div>
+
+  {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-light border small py-2 mb-3 fw-semibold" role="status">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="row g-4 align-items-start">
+    <!-- Left Column: Sticky Visual Cut Preview + Live Itemized Price Summary -->
+    <div class="col-12 col-lg-5" id="studioPreviewColumn">
+      <div class="luna-studio-stage-card">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="small fw-bold text-uppercase text-plum" style="letter-spacing: 0.08em;">Atelier Preview</span>
+          <span id="studioColourChipPill" class="badge rounded-pill text-bg-light border d-inline-flex align-items-center gap-1">
+            <span id="studioPreviewSwatchDot" class="rounded-circle d-inline-block border" style="width: 10px; height: 10px; background: #6B2235;"></span>
+            <span id="studioPreviewColourText">Burgundy Wine</span>
+          </span>
+        </div>
+
+        <div class="luna-studio-stage d-flex align-items-center justify-content-center mb-3">
+          <img
+            id="studioPreviewImg"
+            src="{% static 'images/rtw/cuts/a-line_burgundy_front.jpg' %}"
+            alt="Custom Abaya Preview"
+            class="w-100 h-100"
+            style="object-fit: contain;"
+          />
+        </div>
+
+        <!-- Front / Side / Back Angle Buttons -->
+        <div class="d-flex justify-content-center gap-2 mb-3" role="group" aria-label="Studio angle selector">
+          <button type="button" class="btn btn-sm luna-btn-plum js-studio-angle is-active" data-angle="front">Front</button>
+          <button type="button" class="btn btn-sm luna-btn-explore js-studio-angle" data-angle="side">Side</button>
+          <button type="button" class="btn btn-sm luna-btn-explore js-studio-angle" data-angle="back">Back</button>
+        </div>
+
+        <!-- Live Itemized Specification & BHD Pricing -->
+        <div class="luna-studio-inspector">
+          <div class="d-flex justify-content-between align-items-baseline mb-2 pb-2 border-bottom">
+            <span class="small fw-bold text-plum">Tailored Estimate</span>
+            <strong id="studioTotalBhd" class="fs-5 text-plum tabular-nums">36.000 BHD</strong>
+          </div>
+          <dl class="row g-1 small mb-0" id="studioLiveSummaryDl">
+            <dt class="col-5 text-muted fw-normal">Cut</dt>
+            <dd class="col-7 text-end fw-semibold mb-0" id="sumCut">A-Line Silhouette</dd>
+            <dt class="col-5 text-muted fw-normal">Fabric</dt>
+            <dd class="col-7 text-end fw-semibold mb-0" id="sumFabric">Japanese Crepe</dd>
+            <dt class="col-5 text-muted fw-normal">Colour</dt>
+            <dd class="col-7 text-end fw-semibold mb-0" id="sumColour">Burgundy Wine</dd>
+            <dt class="col-5 text-muted fw-normal">Sleeves &amp; Cuff</dt>
+            <dd class="col-7 text-end fw-semibold mb-0" id="sumSleeveCuff">Classic · Clean Hem</dd>
+            <dt class="col-5 text-muted fw-normal">Finishing</dt>
+            <dd class="col-7 text-end fw-semibold mb-0" id="sumDetails">Clean Minimalist</dd>
+            <dt class="col-5 text-muted fw-normal">Sizing</dt>
+            <dd class="col-7 text-end fw-semibold mb-0" id="sumSizing">Gulf 54</dd>
+            <dt class="col-5 text-muted fw-normal">Shila</dt>
+            <dd class="col-7 text-end fw-semibold mb-0" id="sumShila">No Shila</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Multi-Step Custom Tailoring Controls -->
+    <div class="col-12 col-lg-7">
+      <div class="luna-studio-stage-card p-3 p-md-4">
+        <div class="luna-studio-tabs mb-4" role="tablist" aria-label="Custom tailoring steps">
+          <button type="button" class="luna-studio-tab is-active" data-step="cut">1. Cut</button>
+          <button type="button" class="luna-studio-tab" data-step="fabric">2. Fabric &amp; Colour</button>
+          <button type="button" class="luna-studio-tab" data-step="sleeves">3. Sleeves &amp; Details</button>
+          <button type="button" class="luna-studio-tab" data-step="sizing">4. Sizing</button>
+          <button type="button" class="luna-studio-tab" data-step="shila">5. Shila</button>
+          <button type="button" class="luna-studio-tab" data-step="review">6. Review &amp; Order</button>
+        </div>
+
+        <form method="post" action="{% url 'orders:add_custom_to_cart' %}" id="studioAddToCartForm">
+          {% csrf_token %}
+          <input type="hidden" name="studio_spec_json" id="studioSpecJsonInput" value="" />
+
+          <!-- Step 1: Cut & Silhouette -->
+          <div class="js-studio-panel" data-panel="cut">
+            <h2 class="h5 fw-bold text-plum mb-1">Choose Your Silhouette Cut</h2>
+            <p class="small text-muted mb-3">Each silhouette is photographed from our real Bahrain atelier blocks (Front, Side, and Back views).</p>
+            <div class="row g-3">
+              {% for cut in studio_catalog.cuts %}
+              <div class="col-12 col-sm-4">
+                <button
+                  type="button"
+                  class="luna-studio-option-card js-studio-cut {% if cut.id == initial_cut %}is-active{% endif %}"
+                  data-cut-id="{{ cut.id }}"
+                >
+                  <div class="luna-studio-option-thumb">
+                    <img src="{{ cut.previewImage }}" alt="{{ cut.label }}" />
+                  </div>
+                  <div>
+                    <div class="fw-bold small text-plum">{{ cut.label }}</div>
+                    <div class="text-muted" style="font-size: 0.72rem;">{{ cut.subtitle }}</div>
+                    <div class="small fw-semibold mt-1 tabular-nums">
+                      {% if cut.price_bhd > 0 %}+{{ cut.price_bhd|floatformat:3 }} BHD{% else %}Included{% endif %}
+                    </div>
+                  </div>
+                </button>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Step 2: Fabric & Colour -->
+          <div class="js-studio-panel d-none" data-panel="fabric">
+            <h2 class="h5 fw-bold text-plum mb-1">Select Luxury Fabric &amp; Colour</h2>
+            <p class="small text-muted mb-3">Pair your preferred fabric drape with our curated atelier colour palette.</p>
+
+            <h3 class="small fw-bold text-uppercase text-muted mb-2">Abaya Fabric</h3>
+            <div class="row g-2 mb-4">
+              {% for fab in studio_catalog.fabrics %}
+              <div class="col-6 col-md-4">
+                <button type="button" class="luna-studio-option-card js-studio-fabric {% if forloop.first %}is-active{% endif %}" data-fabric-id="{{ fab.id }}">
+                  <div class="rounded" style="height: 36px; background: {{ fab.swatch_gradient }};"></div>
+                  <div class="fw-bold small">{{ fab.label }}</div>
+                  <div class="text-muted" style="font-size: 0.7rem;">{{ fab.subtitle }}</div>
+                  <div class="small fw-semibold text-plum tabular-nums">
+                    {% if fab.price_bhd > 0 %}+{{ fab.price_bhd|floatformat:3 }} BHD{% else %}Included{% endif %}
+                  </div>
+                </button>
+              </div>
+              {% endfor %}
+            </div>
+
+            <h3 class="small fw-bold text-uppercase text-muted mb-2">Abaya Colour</h3>
+            <div class="row g-2">
+              {% for col in studio_catalog.colours %}
+              <div class="col-4 col-sm-3 col-md-2">
+                <button type="button" class="luna-swatch-gallery-card js-studio-colour {% if forloop.first %}is-active{% endif %}" data-colour-id="{{ col.id }}">
+                  <span class="luna-swatch-gallery-chip" style="background-color: {{ col.hex }};"></span>
+                  <span style="font-size: 0.72rem; font-weight: 600;">{{ col.label }}</span>
+                </button>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Step 3: Sleeves, Cuffs, Buttons & Finishing Details -->
+          <div class="js-studio-panel d-none" data-panel="sleeves">
+            <h2 class="h5 fw-bold text-plum mb-1">Sleeves, Cuffs &amp; Atelier Finishing</h2>
+            <p class="small text-muted mb-3">Tailor sleeve volume, cuff finishing, front closure, and optional hand-applied detailing.</p>
+
+            <div class="row g-3 mb-3">
+              <div class="col-12 col-md-6">
+                <label class="form-label small fw-bold">Sleeve Style</label>
+                <div class="d-flex flex-column gap-2">
+                  {% for sl in studio_catalog.sleeves %}
+                  <button type="button" class="luna-studio-option-card flex-row justify-content-between align-items-center py-2 px-3 js-studio-sleeve {% if forloop.first %}is-active{% endif %}" data-sleeve-id="{{ sl.id }}">
+                    <span class="small fw-semibold">{{ sl.label }}</span>
+                    <span class="small text-plum tabular-nums">{% if sl.price_bhd > 0 %}+{{ sl.price_bhd|floatformat:0 }} BHD{% else %}Included{% endif %}</span>
+                  </button>
+                  {% endfor %}
+                </div>
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label small fw-bold">Cuff Finish</label>
+                <div class="d-flex flex-column gap-2">
+                  {% for cf in studio_catalog.cuffs %}
+                  <button type="button" class="luna-studio-option-card flex-row justify-content-between align-items-center py-2 px-3 js-studio-cuff {% if forloop.first %}is-active{% endif %}" data-cuff-id="{{ cf.id }}">
+                    <span class="small fw-semibold">{{ cf.label }}</span>
+                    <span class="small text-plum tabular-nums">{% if cf.price_bhd > 0 %}+{{ cf.price_bhd|floatformat:0 }} BHD{% else %}Included{% endif %}</span>
+                  </button>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label small fw-bold">Front Closure / Buttons</label>
+              <div class="d-flex flex-wrap gap-2">
+                {% for bt in studio_catalog.buttons %}
+                <button type="button" class="luna-zone-btn js-studio-buttons {% if forloop.first %}is-active{% endif %}" data-buttons-id="{{ bt.id }}">
+                  {{ bt.label }}{% if bt.price_bhd > 0 %} (+{{ bt.price_bhd|floatformat:0 }} BHD){% endif %}
+                </button>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div class="border-top pt-3">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <label class="form-label small fw-bold mb-0">Optional Finishing Detail &amp; Placement</label>
+                <div class="d-flex flex-wrap gap-1" role="group" aria-label="Detail placement">
+                  {% for zone in studio_catalog.placementZones %}
+                  <button type="button" class="luna-zone-btn js-studio-zone {% if forloop.first %}is-active{% endif %}" data-zone="{{ zone }}">{{ zone }}</button>
+                  {% endfor %}
+                </div>
+              </div>
+              <div class="row g-2">
+                <div class="col-12 col-sm-6">
+                  <button type="button" class="luna-studio-option-card js-studio-detail is-active" data-detail-id="">
+                    <div class="fw-bold small">Clean Minimalist Finish</div>
+                    <div class="text-muted" style="font-size: 0.72rem;">No extra trim — pure tailored drape.</div>
+                    <div class="small fw-semibold text-plum">Included</div>
+                  </button>
+                </div>
+                {% for det in studio_catalog.details %}
+                <div class="col-12 col-sm-6">
+                  <button type="button" class="luna-studio-option-card js-studio-detail" data-detail-id="{{ det.id }}">
+                    <div class="fw-bold small">{{ det.label }}</div>
+                    <div class="text-muted" style="font-size: 0.72rem;">{{ det.description }}</div>
+                    <div class="small fw-semibold text-plum tabular-nums">+{{ det.price_bhd|floatformat:3 }} BHD</div>
+                  </button>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 4: Sizing & Measurements -->
+          <div class="js-studio-panel d-none" data-panel="sizing">
+            <h2 class="h5 fw-bold text-plum mb-1">Sizing &amp; Custom Measurements</h2>
+            <p class="small text-muted mb-3">Choose a standard Gulf abaya size or enter your exact atelier measurements.</p>
+
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <div class="d-flex gap-2">
+                <button type="button" class="luna-zone-btn js-sizing-mode is-active" data-mode="standard">Standard Gulf Size</button>
+                <button type="button" class="luna-zone-btn js-sizing-mode" data-mode="custom">Custom Measurements</button>
+              </div>
+              <div class="luna-unit-toggle">
+                <button type="button" class="luna-unit-btn js-studio-unit is-active" data-unit="cm">cm</button>
+                <button type="button" class="luna-unit-btn js-studio-unit" data-unit="in">in</button>
+              </div>
+            </div>
+
+            <div id="studioStandardSizeBox" class="mb-3">
+              <label class="form-label small fw-bold d-block">Gulf Abaya Size</label>
+              <div class="d-flex flex-wrap gap-2">
+                {% for sz in studio_catalog.gulfSizes %}
+                <button type="button" class="luna-gulf-size-btn js-studio-gulf-size {% if sz == '54' %}is-active{% endif %}" data-size="{{ sz }}">{{ sz }}</button>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div id="studioCustomMeasBox" class="border rounded p-3 bg-light">
+              <div class="small fw-semibold text-plum mb-2">
+                Atelier Measurements (<span id="studioUnitLabel">cm</span>)
+              </div>
+              <div class="row g-2">
+                <div class="col-6 col-sm-4">
+                  <label class="form-label small mb-1" for="mLength">Length</label>
+                  <input type="number" step="0.5" id="mLength" class="form-control form-control-sm js-meas-input" data-field="length" value="137" />
+                </div>
+                <div class="col-6 col-sm-4">
+                  <label class="form-label small mb-1" for="mBust">Bust</label>
+                  <input type="number" step="0.5" id="mBust" class="form-control form-control-sm js-meas-input" data-field="bust" value="108" />
+                </div>
+                <div class="col-6 col-sm-4">
+                  <label class="form-label small mb-1" for="mHips">Hips</label>
+                  <input type="number" step="0.5" id="mHips" class="form-control form-control-sm js-meas-input" data-field="hips" value="116" />
+                </div>
+                <div class="col-6 col-sm-4">
+                  <label class="form-label small mb-1" for="mShoulder">Shoulder</label>
+                  <input type="number" step="0.5" id="mShoulder" class="form-control form-control-sm js-meas-input" data-field="shoulder" value="41" />
+                </div>
+                <div class="col-6 col-sm-4">
+                  <label class="form-label small mb-1" for="mSleeve">Sleeve</label>
+                  <input type="number" step="0.5" id="mSleeve" class="form-control form-control-sm js-meas-input" data-field="sleeve" value="61" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 5: Shila Add-On (Connected to Live 10-Colour Shila Inventory) -->
+          <div class="js-studio-panel d-none" data-panel="shila">
+            <h2 class="h5 fw-bold text-plum mb-1">Optional Shila Add-On</h2>
+            <p class="small text-muted mb-3">Add a matching or contrasting Shila cut from live LUNA Shila inventory.</p>
+
+            <label class="form-label small fw-bold d-block">Shila Length</label>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              {% for sh in studio_catalog.shilaOptions %}
+              <button type="button" class="luna-zone-btn js-studio-shila-len {% if sh.id == 'none' %}is-active{% endif %}" data-shila-id="{{ sh.id }}">
+                {{ sh.label }}{% if sh.price_bhd > 0 %} (+{{ sh.price_bhd|floatformat:0 }} BHD){% endif %}
+              </button>
+              {% endfor %}
+            </div>
+
+            <div id="studioShilaColourSection" class="d-none">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <label class="form-label small fw-bold mb-0">Choose Shila Colour</label>
+                <span id="studioShilaSelectedText" class="small fw-semibold text-plum">Match Abaya Colour</span>
+              </div>
+              <div class="luna-shila-swatch-grid mb-2">
+                <button type="button" class="luna-shila-swatch-card js-studio-shila-col is-active" data-shila-col="match" data-shila-label="Match Abaya Colour">
+                  <div class="luna-shila-swatch-thumb" style="background: linear-gradient(135deg, #502636 0%, #805665 100%);">
+                    <span class="small fw-bold text-white" style="font-size: 0.64rem;">Auto Match</span>
+                  </div>
+                  <span class="luna-shila-swatch-name">Match Abaya</span>
+                  <span class="luna-shila-swatch-stock">Synced</span>
+                </button>
+                {% for sc in shila_availability %}
+                <button
+                  type="button"
+                  class="luna-shila-swatch-card js-studio-shila-col {% if sc.is_sold_out %}is-sold-out{% endif %}"
+                  data-shila-col="{{ sc.colour_id }}"
+                  data-shila-label="{{ sc.colour }}"
+                  data-stock="{{ sc.stock_quantity }}"
+                >
+                  <div class="luna-shila-swatch-thumb">
+                    {% if sc.image %}
+                    <img src="{{ sc.image }}" alt="{{ sc.colour }} Shila" />
+                    {% else %}
+                    <span class="w-100 h-100 d-block" style="background-color: {{ sc.hex|default:'#502636' }};"></span>
+                    {% endif %}
+                    {% if sc.is_sold_out %}
+                    <span class="luna-shila-soldout-pill">Sold Out</span>
+                    {% endif %}
+                  </div>
+                  <span class="luna-shila-swatch-name">{{ sc.colour }}</span>
+                  <span class="luna-shila-swatch-stock">{% if sc.is_sold_out %}0 m{% else %}{{ sc.stock_quantity|floatformat:1 }} m{% endif %}</span>
+                </button>
+                {% endfor %}
+              </div>
+              <div id="studioShilaWarn" class="alert alert-warning py-2 px-3 small mb-0 d-none" role="alert"></div>
+            </div>
+          </div>
+
+          <!-- Step 6: Design Name, Notes & Submit -->
+          <div class="js-studio-panel d-none" data-panel="review">
+            <h2 class="h5 fw-bold text-plum mb-1">Review &amp; Add to Shopping Cart</h2>
+            <p class="small text-muted mb-3">Name your creation and share any special tailoring remarks with our Bahrain seamstresses.</p>
+            <div class="mb-3">
+              <label for="studioDesignName" class="form-label small fw-semibold">Custom Design Title (Optional)</label>
+              <input type="text" id="studioDesignName" name="design_name" maxlength="80" class="form-control form-control-sm" placeholder="e.g., My Eid Velvet Bisht Abaya" />
+            </div>
+            <div class="mb-3">
+              <label for="studioNotes" class="form-label small fw-semibold">Atelier Tailoring Notes</label>
+              <textarea id="studioNotes" name="notes" rows="3" maxlength="300" class="form-control form-control-sm" placeholder="Sleeve width preference, hem allowance, gift packaging, or occasion date..."></textarea>
+            </div>
+            <div class="mb-3" style="max-width: 140px;">
+              <label for="studioQty" class="form-label small fw-semibold">Quantity</label>
+              <input type="number" id="studioQty" name="quantity" value="1" min="1" max="10" class="form-control form-control-sm" />
+            </div>
+          </div>
+
+          <!-- Persistent Step Navigation & Actions -->
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-3 mt-4 border-top">
+            <div class="d-flex gap-2">
+              <button type="button" id="studioPrevBtn" class="btn btn-sm btn-outline-secondary rounded-pill px-3" disabled>← Back</button>
+              <button type="button" id="studioNextBtn" class="btn btn-sm luna-btn-explore px-3">Next Step →</button>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" id="studioSaveDesignBtn" class="btn btn-sm luna-btn-explore px-3">Save Design</button>
+              <button type="submit" id="studioSubmitCartBtn" class="btn btn-sm luna-btn-plum px-4">Add Custom Abaya to Cart</button>
+            </div>
+          </div>
+          <div id="studioSaveStatus" class="small mt-2 d-none" role="status"></div>
+        </form>
+      </div>
+
+      {% if saved_designs %}
+      <div class="luna-studio-stage-card p-3 p-md-4 mt-4">
+        <h2 class="h6 fw-bold text-plum mb-3">Your Saved Custom Designs</h2>
+        <div class="d-flex flex-column gap-2">
+          {% for d in saved_designs %}
+          <div class="border rounded p-2 d-flex align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-2 min-w-0">
+              <img src="{{ d.preview_image }}" alt="{{ d.name }}" style="width: 44px; height: 56px; object-fit: cover; border-radius: 6px;" />
+              <div class="min-w-0">
+                <div class="small fw-bold text-truncate">{{ d.name }}</div>
+                <div class="text-muted" style="font-size: 0.72rem;">{{ d.spec.cut.label }} · {{ d.spec.fabric.label }} · {{ d.total_bhd|floatformat:3 }} BHD</div>
+              </div>
+            </div>
+            <form method="post" action="{% url 'orders:add_custom_to_cart' %}" class="m-0">
+              {% csrf_token %}
+              <input type="hidden" name="cut" value="{{ d.spec.cut.id }}" />
+              <input type="hidden" name="fabric" value="{{ d.spec.fabric.id }}" />
+              <input type="hidden" name="colour" value="{{ d.spec.colour.id }}" />
+              <input type="hidden" name="sleeve" value="{{ d.spec.sleeve.id }}" />
+              <input type="hidden" name="cuff" value="{{ d.spec.cuff.id }}" />
+              <input type="hidden" name="buttons" value="{{ d.spec.buttons.id }}" />
+              <input type="hidden" name="shila_size" value="{{ d.spec.shila.id }}" />
+              <input type="hidden" name="shila_colour" value="{{ d.spec.shila.colourChoice|default:'match' }}" />
+              <input type="hidden" name="sizing_mode" value="{{ d.spec.sizing.mode }}" />
+              <input type="hidden" name="gulf_size" value="{{ d.spec.sizing.gulfSize }}" />
+              <input type="hidden" name="design_name" value="{{ d.name }}" />
+              <button type="submit" class="btn btn-sm luna-btn-plum py-0 px-3">Add to Cart</button>
+            </form>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<script id="studioCatalogJson" type="application/json">{{ studio_catalog_json|safe }}</script>
+<script id="studioShilaJson" type="application/json">{{ shila_availability_json|default:"[]"|safe }}</script>
+<script>
+  (function () {
+    const catalog = JSON.parse(document.getElementById("studioCatalogJson")?.textContent || "{}");
+    const shilaItems = JSON.parse(document.getElementById("studioShilaJson")?.textContent || "[]");
+    const steps = ["cut", "fabric", "sleeves", "sizing", "shila", "review"];
+    let stepIndex = 0;
+    let activeAngle = "front";
+
+    const byId = (arr, id) => (arr || []).find((x) => x.id === id) || (arr || [])[0];
+    const COLOUR_TO_SHILA = {
+      "burgundy": "burgundy-wine",
+      "grey": "warm-taupe",
+      "pink": "dusty-rose",
+      "white": "ivory-cream",
+      "black": "midnight-black",
+      "plum": "deep-plum",
+      "beige": "sand-beige",
+      "brown": "espresso-brown",
+      "navy": "slate-navy",
+      "olive": "olive-sage",
+    };
+
+    const state = {
+      cut: "{{ initial_cut|default:'a-line' }}",
+      fabric: "crepe",
+      colour: "burgundy",
+      sleeve: "regular",
+      cuff: "plain",
+      buttons: "none",
+      detailId: "",
+      detailZone: "Cuffs Only",
+      sizingMode: "standard",
+      gulfSize: "54",
+      unit: "cm",
+      measurements: Object.assign({}, (catalog.gulfMeasurementsCm || {})["54"] || { length: 137, bust: 108, hips: 116, shoulder: 41, sleeve: 61 }),
+      shilaId: "none",
+      shilaColour: "match",
+      designName: "",
+      notes: "",
+    };
+
+    const previewImg = document.getElementById("studioPreviewImg");
+    const previewDot = document.getElementById("studioPreviewSwatchDot");
+    const previewColText = document.getElementById("studioPreviewColourText");
+    const totalEl = document.getElementById("studioTotalBhd");
+    const specInput = document.getElementById("studioSpecJsonInput");
+    const submitBtn = document.getElementById("studioSubmitCartBtn");
+    const shilaWarn = document.getElementById("studioShilaWarn");
+
+    function buildPayload() {
+      return {
+        designName: document.getElementById("studioDesignName")?.value?.trim() || "",
+        cut: state.cut,
+        fabric: state.fabric,
+        colour: state.colour,
+        sleeve: state.sleeve,
+        cuff: state.cuff,
+        buttons: state.buttons,
+        decorations: state.detailId ? [{ id: state.detailId, zone: state.detailZone }] : [],
+        sizing: {
+          mode: state.sizingMode,
+          gulfSize: state.gulfSize,
+          unit: state.unit,
+          measurements: state.measurements,
+        },
+        shila: {
+          id: state.shilaId,
+          colourId: state.shilaColour,
+        },
+        atelierNotes: document.getElementById("studioNotes")?.value?.trim() || "",
+      };
+    }
+
+    function checkShilaStock() {
+      if (state.shilaId === "none") {
+        if (shilaWarn) shilaWarn.classList.add("d-none");
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Add Custom Abaya to Cart";
+        }
+        return true;
+      }
+      const shilaOpt = byId(catalog.shilaOptions, state.shilaId);
+      const qty = Math.max(1, parseInt(document.getElementById("studioQty")?.value || "1", 10) || 1);
+      const needed = Number(shilaOpt?.metres || 2.0) * qty;
+      const targetKey = state.shilaColour === "match" ? (COLOUR_TO_SHILA[state.colour] || "midnight-black") : state.shilaColour;
+      const rec = shilaItems.find((s) => String(s.colour_id || "").toLowerCase() === targetKey);
+      if (!rec || Number(rec.stock_quantity || 0) < needed - 1e-6) {
+        if (shilaWarn) {
+          shilaWarn.textContent = rec
+            ? rec.colour + " Shila is sold out or below " + needed.toFixed(2) + " m. Please pick another Shila colour or choose No Shila."
+            : "Selected Shila colour is currently unavailable.";
+          shilaWarn.classList.remove("d-none");
+        }
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Selected Shila Unavailable";
+        }
+        return false;
+      }
+      if (shilaWarn) shilaWarn.classList.add("d-none");
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Add Custom Abaya to Cart";
+      }
+      return true;
+    }
+
+    function renderStudio() {
+      const cutObj = byId(catalog.cuts, state.cut);
+      const fabObj = byId(catalog.fabrics, state.fabric);
+      const colObj = byId(catalog.colours, state.colour);
+      const slvObj = byId(catalog.sleeves, state.sleeve);
+      const cuffObj = byId(catalog.cuffs, state.cuff);
+      const btnObj = byId(catalog.buttons, state.buttons);
+      const detObj = state.detailId ? byId(catalog.details, state.detailId) : null;
+      const shilaObj = byId(catalog.shilaOptions, state.shilaId);
+
+      const cutImgs = (colObj?.cutImages || {})[state.cut] || cutObj?.angleImages || {};
+      if (previewImg && cutImgs[activeAngle]) {
+        previewImg.src = cutImgs[activeAngle];
+      }
+      if (previewDot && colObj) previewDot.style.backgroundColor = colObj.hex;
+      if (previewColText && colObj) previewColText.textContent = colObj.label;
+
+      const total =
+        Number(catalog.basePriceBhd || 36) +
+        Number(cutObj?.price_bhd || 0) +
+        Number(fabObj?.price_bhd || 0) +
+        Number(slvObj?.price_bhd || 0) +
+        Number(cuffObj?.price_bhd || 0) +
+        Number(btnObj?.price_bhd || 0) +
+        Number(detObj?.price_bhd || 0) +
+        Number(shilaObj?.price_bhd || 0);
+
+      if (totalEl) totalEl.textContent = total.toFixed(3) + " BHD";
+      document.getElementById("sumCut").textContent = cutObj?.label || "";
+      document.getElementById("sumFabric").textContent = fabObj?.label || "";
+      document.getElementById("sumColour").textContent = colObj?.label || "";
+      document.getElementById("sumSleeveCuff").textContent = (slvObj?.label || "") + " · " + (cuffObj?.label || "");
+      document.getElementById("sumDetails").textContent = detObj ? detObj.label + " (" + state.detailZone + ")" : "Clean Minimalist";
+      document.getElementById("sumSizing").textContent =
+        state.sizingMode === "custom" ? "Custom (" + state.unit + ")" : "Gulf " + state.gulfSize;
+      document.getElementById("sumShila").textContent = shilaObj?.label || "No Shila";
+
+      const shilaWrap = document.getElementById("studioShilaColourSection");
+      if (shilaWrap) shilaWrap.classList.toggle("d-none", state.shilaId === "none");
+      if (specInput) specInput.value = JSON.stringify(buildPayload());
+      checkShilaStock();
+    }
+
+    function showStep(idx) {
+      stepIndex = Math.max(0, Math.min(steps.length - 1, idx));
+      const key = steps[stepIndex];
+      document.querySelectorAll(".luna-studio-tab").forEach((t) => {
+        t.classList.toggle("is-active", t.getAttribute("data-step") === key);
+      });
+      document.querySelectorAll(".js-studio-panel").forEach((p) => {
+        p.classList.toggle("d-none", p.getAttribute("data-panel") !== key);
+      });
+      const prevBtn = document.getElementById("studioPrevBtn");
+      const nextBtn = document.getElementById("studioNextBtn");
+      if (prevBtn) prevBtn.disabled = stepIndex === 0;
+      if (nextBtn) nextBtn.classList.toggle("d-none", stepIndex === steps.length - 1);
+    }
+
+    document.querySelectorAll(".luna-studio-tab").forEach((t) => {
+      t.addEventListener("click", () => {
+        const idx = steps.indexOf(t.getAttribute("data-step"));
+        if (idx >= 0) showStep(idx);
+      });
+    });
+    document.getElementById("studioPrevBtn")?.addEventListener("click", () => showStep(stepIndex - 1));
+    document.getElementById("studioNextBtn")?.addEventListener("click", () => showStep(stepIndex + 1));
+
+    document.querySelectorAll(".js-studio-angle").forEach((b) => {
+      b.addEventListener("click", () => {
+        activeAngle = b.getAttribute("data-angle") || "front";
+        document.querySelectorAll(".js-studio-angle").forEach((x) => {
+          x.classList.toggle("luna-btn-plum", x === b);
+          x.classList.toggle("luna-btn-explore", x !== b);
+          x.classList.toggle("is-active", x === b);
+        });
+        renderStudio();
+      });
+    });
+
+    function bindGroup(selector, attr, prop) {
+      document.querySelectorAll(selector).forEach((el) => {
+        el.addEventListener("click", () => {
+          state[prop] = el.getAttribute(attr) || "";
+          document.querySelectorAll(selector).forEach((x) => x.classList.toggle("is-active", x === el));
+          renderStudio();
+        });
+      });
+    }
+
+    bindGroup(".js-studio-cut", "data-cut-id", "cut");
+    bindGroup(".js-studio-fabric", "data-fabric-id", "fabric");
+    bindGroup(".js-studio-colour", "data-colour-id", "colour");
+    bindGroup(".js-studio-sleeve", "data-sleeve-id", "sleeve");
+    bindGroup(".js-studio-cuff", "data-cuff-id", "cuff");
+    bindGroup(".js-studio-buttons", "data-buttons-id", "buttons");
+    bindGroup(".js-studio-detail", "data-detail-id", "detailId");
+    bindGroup(".js-studio-zone", "data-zone", "detailZone");
+    bindGroup(".js-studio-shila-len", "data-shila-id", "shilaId");
+
+    document.querySelectorAll(".js-studio-shila-col").forEach((el) => {
+      el.addEventListener("click", () => {
+        state.shilaColour = el.getAttribute("data-shila-col") || "match";
+        const lbl = el.getAttribute("data-shila-label") || "Match Abaya Colour";
+        const lblEl = document.getElementById("studioShilaSelectedText");
+        if (lblEl) lblEl.textContent = lbl;
+        document.querySelectorAll(".js-studio-shila-col").forEach((x) => x.classList.toggle("is-active", x === el));
+        renderStudio();
+      });
+    });
+
+    function syncMeasurementInputs() {
+      const baseCm = (catalog.gulfMeasurementsCm || {})[state.gulfSize] || { length: 137, bust: 108, hips: 116, shoulder: 41, sleeve: 61 };
+      const mult = state.unit === "in" ? (1 / 2.54) : 1;
+      ["length", "bust", "hips", "shoulder", "sleeve"].forEach((k) => {
+        state.measurements[k] = Number((baseCm[k] * mult).toFixed(1));
+      });
+      document.querySelectorAll(".js-meas-input").forEach((inp) => {
+        const f = inp.getAttribute("data-field");
+        if (f && state.measurements[f] != null) inp.value = state.measurements[f];
+      });
+      const uEl = document.getElementById("studioUnitLabel");
+      if (uEl) uEl.textContent = state.unit;
+    }
+
+    document.querySelectorAll(".js-sizing-mode").forEach((el) => {
+      el.addEventListener("click", () => {
+        state.sizingMode = el.getAttribute("data-mode") || "standard";
+        document.querySelectorAll(".js-sizing-mode").forEach((x) => x.classList.toggle("is-active", x === el));
+        renderStudio();
+      });
+    });
+    document.querySelectorAll(".js-studio-gulf-size").forEach((el) => {
+      el.addEventListener("click", () => {
+        state.gulfSize = el.getAttribute("data-size") || "54";
+        document.querySelectorAll(".js-studio-gulf-size").forEach((x) => x.classList.toggle("is-active", x === el));
+        syncMeasurementInputs();
+        renderStudio();
+      });
+    });
+    document.querySelectorAll(".js-studio-unit").forEach((el) => {
+      el.addEventListener("click", () => {
+        state.unit = el.getAttribute("data-unit") || "cm";
+        document.querySelectorAll(".js-studio-unit").forEach((x) => x.classList.toggle("is-active", x === el));
+        syncMeasurementInputs();
+        renderStudio();
+      });
+    });
+    document.querySelectorAll(".js-meas-input").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        const f = inp.getAttribute("data-field");
+        const val = parseFloat(inp.value);
+        if (f && !Number.isNaN(val)) {
+          state.measurements[f] = val;
+          state.sizingMode = "custom";
+          document.querySelectorAll(".js-sizing-mode").forEach((x) => x.classList.toggle("is-active", x.getAttribute("data-mode") === "custom"));
+          renderStudio();
+        }
+      });
+    });
+
+    document.getElementById("studioDesignName")?.addEventListener("input", renderStudio);
+    document.getElementById("studioNotes")?.addEventListener("input", renderStudio);
+    document.getElementById("studioQty")?.addEventListener("input", renderStudio);
+
+    document.getElementById("studioSaveDesignBtn")?.addEventListener("click", async () => {
+      const statusEl = document.getElementById("studioSaveStatus");
+      const csrf = document.querySelector('#studioAddToCartForm input[name="csrfmiddlewaretoken"]')?.value || "";
+      try {
+        const resp = await fetch("{% url 'catalog:api_studio_designs' %}", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
+          body: JSON.stringify({ spec: buildPayload() }),
+        });
+        const data = await resp.json();
+        if (statusEl) {
+          statusEl.classList.remove("d-none", "text-danger", "text-success");
+          if (resp.ok && data.ok) {
+            statusEl.classList.add("text-success", "fw-semibold");
+            statusEl.textContent = "Design saved to your atelier profile.";
+          } else {
+            statusEl.classList.add("text-danger");
+            statusEl.textContent = data.error || "Could not save design right now.";
+          }
+        }
+      } catch {
+        if (statusEl) {
+          statusEl.classList.remove("d-none");
+          statusEl.classList.add("text-danger");
+          statusEl.textContent = "Network error while saving design.";
+        }
+      }
+    });
+
+    document.getElementById("studioAddToCartForm")?.addEventListener("submit", (e) => {
+      renderStudio();
+      if (!checkShilaStock()) {
+        e.preventDefault();
+      }
+    });
+
+    showStep(0);
+    renderStudio();
+  })();
+</script>
+{% endblock %}

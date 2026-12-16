@@ -1,0 +1,551 @@
+{% extends "atelier_admin/admin_base.html" %}
+
+{% block title %}{{ group.label }} — Shop Filters Management — LUNA Atelier Admin{% endblock %}
+{% block page_heading %}Shop Filter Group: {{ group.label }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <div>
+    <a href="{% url 'atelier_admin:shop_filters' %}" class="btn btn-sm btn-outline-secondary">&larr; All Shop Filter Groups</a>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    {% if group.source_type == 'categories' %}
+      <a href="{% url 'atelier_admin:categories' %}" class="btn btn-sm luna-btn-explore">Manage Categories</a>
+    {% elif group.source_type == 'collections' %}
+      <a href="{% url 'atelier_admin:collections' %}" class="btn btn-sm luna-btn-explore">Manage Collections</a>
+    {% elif group.source_type == 'availability' or group.source_type == 'price_range' %}
+      <a href="{% url 'atelier_admin:inventory' %}" class="btn btn-sm luna-btn-explore">Manage Inventory &amp; Stock</a>
+    {% endif %}
+    <a href="{% url 'catalog:categories' %}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Preview Storefront</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Group Settings Card -->
+  <div class="col-12 col-lg-4">
+    <div class="luna-admin-card p-3 p-md-4">
+      <h2 class="h6 fw-bold mb-1">Filter Group Display Settings</h2>
+      <p class="small text-muted mb-3">
+        Controls how <strong>{{ group.label }}</strong> appears in the storefront sidebar.
+      </p>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="{{ settings_form.label.id_for_label }}">{{ settings_form.label.label }}</label>
+          {{ settings_form.label }}
+          <div class="text-danger small">{{ settings_form.label.errors }}</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="{{ settings_form.display_order.id_for_label }}">{{ settings_form.display_order.label }}</label>
+          {{ settings_form.display_order }}
+          <div class="text-danger small">{{ settings_form.display_order.errors }}</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="{{ settings_form.control_type.id_for_label }}">{{ settings_form.control_type.label }}</label>
+          {{ settings_form.control_type }}
+          <div class="text-danger small">{{ settings_form.control_type.errors }}</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="{{ settings_form.description.id_for_label }}">{{ settings_form.description.label }}</label>
+          {{ settings_form.description }}
+        </div>
+        <div class="form-check mb-2">
+          {{ settings_form.is_active }}
+          <label class="form-check-label small fw-semibold" for="{{ settings_form.is_active.id_for_label }}">{{ settings_form.is_active.label }}</label>
+        </div>
+        <div class="form-check mb-3">
+          {{ settings_form.is_expanded_default }}
+          <label class="form-check-label small fw-semibold" for="{{ settings_form.is_expanded_default.id_for_label }}">{{ settings_form.is_expanded_default.label }}</label>
+        </div>
+        <button type="submit" class="btn luna-btn-plum w-100">Save Group Settings</button>
+      </form>
+    </div>
+
+    {% if group.supports_custom_options %}
+    <div class="luna-admin-card p-3 p-md-4 mt-4">
+      <h2 class="h6 fw-bold mb-1">Add New {{ group.label }} Option</h2>
+      {% if group.is_custom_group %}
+      <p class="small text-muted mb-3">
+        Create a filter option and select the specific abayas that should appear when customers choose this option in the storefront shop.
+      </p>
+      {% else %}
+      <p class="small text-muted mb-3">
+        Match abayas automatically from their product field, or choose <strong>Explicit Abaya Assignment</strong> to hand-pick the exact abayas for this filter option.
+      </p>
+      {% endif %}
+      <form method="post" action="{% url 'atelier_admin:shop_filter_option_add' group.group_key %}" novalidate>
+        {% csrf_token %}
+        <div class="mb-2">
+          <label class="form-label small fw-semibold" for="{{ add_option_form.label.id_for_label }}">{{ add_option_form.label.label }} *</label>
+          {{ add_option_form.label }}
+        </div>
+        {% if not group.is_custom_group %}
+        <div class="mb-2">
+          <label class="form-label small fw-semibold" for="{{ add_option_form.value.id_for_label }}">{{ add_option_form.value.label }}</label>
+          {{ add_option_form.value }}
+          <div class="form-text" style="font-size: 0.74rem;">
+            Used in <strong>Automatic from Product Field</strong> mode to match products whose <code>{{ group.product_field|default:"attribute" }}</code> field matches this value (for example: Storefront label <em>Cyan</em> &rarr; matches product field value <code>cyan</code>). Leave blank to derive automatically from the display label.
+          </div>
+        </div>
+        {% endif %}
+        {% if group.group_key == 'colour' %}
+        <div class="mb-2">
+          <label class="form-label small fw-semibold" for="{{ add_option_form.colour_hex.id_for_label }}">{{ add_option_form.colour_hex.label }}</label>
+          {{ add_option_form.colour_hex }}
+        </div>
+        {% endif %}
+        <div class="mb-2">
+          <label class="form-label small fw-semibold" for="{{ add_option_form.display_order.id_for_label }}">{{ add_option_form.display_order.label }}</label>
+          {{ add_option_form.display_order }}
+        </div>
+        {% if group.supports_product_assignment %}
+          {% if group.is_custom_group %}
+          <input type="hidden" name="assignment_mode" value="explicit" />
+          {% else %}
+          <div class="mb-2">
+            <label class="form-label small fw-semibold" for="{{ add_option_form.assignment_mode.id_for_label }}">{{ add_option_form.assignment_mode.label }}</label>
+            <select name="assignment_mode" id="{{ add_option_form.assignment_mode.id_for_label }}" class="form-select form-select-sm js-assignment-mode-toggle" data-target="#addOptionProductPicker">
+              <option value="auto" selected>Automatic from Product Field</option>
+              <option value="explicit">Explicit Abaya Assignment (Selected Abayas Only)</option>
+            </select>
+          </div>
+          {% endif %}
+          <div id="addOptionProductPicker" class="mb-3 border rounded p-2 bg-light {% if not group.is_custom_group %}d-none{% endif %} js-product-picker">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="small fw-semibold">Assign Matching Abayas</span>
+              <span class="badge text-bg-light border text-dark js-picker-count">0 selected</span>
+            </div>
+            <input type="search" class="form-control form-control-sm mb-2 js-picker-search" placeholder="Search abayas by name, material, or collection..." />
+            <div class="d-flex gap-2 mb-2">
+              <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 js-picker-select-visible" style="font-size: 0.74rem;">Select Visible</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 js-picker-clear" style="font-size: 0.74rem;">Clear All</button>
+            </div>
+            <div class="bg-white border rounded p-2" style="max-height: 210px; overflow-y: auto;">
+              {% for prod in assignable_products %}
+              <label class="form-check small mb-1 js-picker-item" data-search="{{ prod.name|lower }} {{ prod.collection_name|lower }} {{ prod.material|lower }} {{ prod.style|lower }}">
+                <input type="checkbox" name="assigned_product_slugs" value="{{ prod.slug }}" class="form-check-input js-picker-checkbox" />
+                <span class="form-check-label">
+                  <strong>{{ prod.name }}</strong>
+                  <span class="text-muted">· {{ prod.collection_name }}</span>
+                  {% if not prod.is_published %}<span class="badge text-bg-secondary ms-1">Hidden</span>{% endif %}
+                </span>
+              </label>
+              {% empty %}
+              <div class="small text-muted">No abayas found in the catalogue yet.</div>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+        <div class="form-check mb-3">
+          {{ add_option_form.show_when_empty }}
+          <label class="form-check-label small" for="{{ add_option_form.show_when_empty.id_for_label }}">{{ add_option_form.show_when_empty.label }}</label>
+        </div>
+        <button type="submit" class="btn luna-btn-plum btn-sm w-100">Add Filter Option</button>
+      </form>
+    </div>
+    {% else %}
+    <div class="luna-admin-card p-3 mt-4 bg-light">
+      <h2 class="h6 fw-bold mb-1">Linked Data Source</h2>
+      {% if group.source_type == 'categories' %}
+        <p class="small text-muted mb-2">
+          Options here are linked directly to <strong>Categories Management</strong>. Create or manage actual product categories there; use this screen to control filter order, display labels, and storefront filter visibility.
+        </p>
+        <a href="{% url 'atelier_admin:categories' %}" class="btn btn-sm btn-outline-secondary">Open Categories Management</a>
+      {% elif group.source_type == 'collections' %}
+        <p class="small text-muted mb-2">
+          Options here are linked directly to <strong>Collections Management</strong> (Winter, University, Wedding, Eid, Ramadan, etc.). Adding a collection and assigning abayas automatically makes it filterable here.
+        </p>
+        <a href="{% url 'atelier_admin:collections' %}" class="btn btn-sm btn-outline-secondary">Open Collections Management</a>
+      {% elif group.source_type == 'price_range' %}
+        <p class="small text-muted mb-0">
+          Price range bounds are calculated live from actual product prices in MongoDB:
+          {% if group.price_bounds %}
+            <strong>{{ group.price_bounds.min_bhd|floatformat:2 }} BHD – {{ group.price_bounds.max_bhd|floatformat:2 }} BHD</strong>.
+          {% else %}
+            No priced products found yet.
+          {% endif %}
+        </p>
+      {% elif group.source_type == 'availability' %}
+        <p class="small text-muted mb-0">
+          Availability filters always evaluate live inventory stock quantities and availability flags. They cannot contradict real inventory data.
+        </p>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Options Management Table -->
+  <div class="col-12 col-lg-8">
+    {% if group.supports_product_assignment %}
+    <div class="alert alert-light border small mb-3">
+      <strong>How Option Matching Works:</strong>
+      {% if group.is_custom_group %}
+        Options in this custom filter group use <strong>Explicit Abaya Assignment</strong> — only the storefront-visible abayas you assign to an option will match when customers select it.
+      {% else %}
+        Each option uses one clear rule: <strong>Automatic from Product Field</strong> matches abayas whose <code>{{ group.product_field|default:"attribute" }}</code> field equals the Product Field Matching Value, whereas <strong>Explicit Abaya Assignment</strong> matches <em>only</em> the specific storefront-visible abayas you select in the Edit panel.
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="luna-admin-card overflow-hidden">
+      <div class="p-3 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+          <h2 class="h6 fw-bold mb-0">Filter Options</h2>
+          <div class="small text-muted">
+            Editing a filter option display name, matching abayas, or visibility never deletes underlying products, categories, or collections.
+          </div>
+        </div>
+        {% if group.source_type != 'price_range' %}
+        <span class="badge text-bg-light border text-dark">
+          {{ group.visible_options_count }} live / {{ group.total_options_count }} total
+        </span>
+        {% endif %}
+      </div>
+
+      {% if group.source_type == 'price_range' %}
+      <div class="p-4">
+        <div class="alert alert-light border mb-0 small">
+          <div class="fw-semibold mb-1">Live BHD Price Range Bounds</div>
+          <p class="mb-2 text-muted">
+            Customers enter minimum and maximum BHD values in the storefront sidebar. The range automatically reflects live catalogue pricing:
+          </p>
+          <div class="d-flex flex-wrap gap-3">
+            <div><span class="text-muted">Lowest Abaya Price:</span> <strong>{{ group.price_bounds.min_bhd|default:0|floatformat:2 }} BHD</strong></div>
+            <div><span class="text-muted">Highest Abaya Price:</span> <strong>{{ group.price_bounds.max_bhd|default:0|floatformat:2 }} BHD</strong></div>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 90px;">Order</th>
+              <th>Display Label &amp; Matching Rule</th>
+              <th class="text-center">Matching Abayas</th>
+              <th>Storefront Visibility</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for opt in group.options %}
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-1">
+                  <span class="text-muted me-1">{{ opt.display_order }}</span>
+                  <form method="post" action="{% url 'atelier_admin:shop_filter_option_reorder' group.group_key opt.option_key %}" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="direction" value="up" />
+                    <button type="submit" class="btn btn-sm btn-outline-secondary py-0 px-1" title="Move Up" {% if forloop.first %}disabled{% endif %}>&uarr;</button>
+                  </form>
+                  <form method="post" action="{% url 'atelier_admin:shop_filter_option_reorder' group.group_key opt.option_key %}" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="direction" value="down" />
+                    <button type="submit" class="btn btn-sm btn-outline-secondary py-0 px-1" title="Move Down" {% if forloop.last %}disabled{% endif %}>&darr;</button>
+                  </form>
+                </div>
+              </td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  {% if group.group_key == 'colour' and opt.colour_hex %}
+                    <span class="d-inline-block rounded-circle border" style="width: 16px; height: 16px; background-color: {{ opt.colour_hex }}; flex-shrink: 0;" title="{{ opt.colour_hex }}"></span>
+                  {% endif %}
+                  <div>
+                    <div class="fw-semibold">{{ opt.label }}</div>
+                    <div class="text-muted" style="font-size: 0.76rem;">
+                      {% if group.is_custom_group or opt.assignment_mode == 'explicit' %}
+                        <span class="badge text-bg-light border text-dark">Explicit Assignment</span>
+                        · Option key: <code>{{ opt.value }}</code>
+                      {% else %}
+                        Product field value: <code>{{ opt.value }}</code>
+                      {% endif %}
+                      {% if opt.underlying_label and opt.underlying_label != opt.label %}
+                        · Original: {{ opt.underlying_label }}
+                      {% endif %}
+                      {% if opt.is_custom and not group.is_custom_group %}
+                        · <span class="text-primary">Custom option</span>
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td class="text-center">
+                {% if opt.product_count > 0 %}
+                  <span class="badge text-bg-light border text-dark">{{ opt.product_count }}</span>
+                {% else %}
+                  <span class="badge text-bg-secondary opacity-75">0</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if not opt.linked_entity_active %}
+                  <span class="badge text-bg-secondary">Source Inactive</span>
+                {% elif not opt.filter_enabled %}
+                  <span class="badge text-bg-secondary">Deactivated</span>
+                {% elif opt.product_count > 0 %}
+                  <span class="badge text-bg-success">Shown on Storefront</span>
+                {% elif opt.show_when_empty %}
+                  <span class="badge text-bg-info">Shown (Empty Allowed)</span>
+                {% else %}
+                  <span class="badge text-bg-warning text-dark">Hidden (0 Products)</span>
+                {% endif %}
+              </td>
+              <td class="text-end text-nowrap">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-dark"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#editOpt-{{ opt.option_key }}"
+                  aria-expanded="false"
+                >
+                  {% if group.supports_product_assignment %}Edit &amp; Assign{% else %}Edit{% endif %}
+                </button>
+                <form method="post" action="{% url 'atelier_admin:shop_filter_option_toggle' group.group_key opt.option_key %}" class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-outline-secondary">
+                    {% if opt.filter_enabled %}Hide{% else %}Show{% endif %}
+                  </button>
+                </form>
+                {% if opt.is_custom and opt.product_count == 0 %}
+                  <form method="post" action="{% url 'atelier_admin:shop_filter_option_remove' group.group_key opt.option_key %}" class="d-inline" onsubmit="return confirm('Remove unused custom filter option &quot;{{ opt.label|escapejs }}&quot;? No products will be affected.');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                  </form>
+                {% elif opt.filter_enabled %}
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-danger"
+                    data-bs-toggle="modal"
+                    data-bs-target="#deactivateOptModal-{{ opt.option_key }}"
+                  >
+                    Deactivate
+                  </button>
+                {% endif %}
+              </td>
+            </tr>
+            <!-- Inline Edit Row -->
+            <tr class="collapse bg-light" id="editOpt-{{ opt.option_key }}">
+              <td colspan="5" class="p-3">
+                <form method="post" action="{% url 'atelier_admin:shop_filter_option_edit' group.group_key opt.option_key %}" class="row g-2 align-items-end">
+                  {% csrf_token %}
+                  {% if group.supports_product_assignment %}
+                  <input type="hidden" name="has_assignment_picker" value="1" />
+                  {% endif %}
+                  <div class="col-12 col-md-4">
+                    <label class="form-label small fw-semibold mb-1">Storefront Display Label</label>
+                    <input type="text" name="label" value="{{ opt.label }}" maxlength="80" required class="form-control form-control-sm" />
+                  </div>
+                  <div class="col-6 col-md-2">
+                    <label class="form-label small fw-semibold mb-1">Order</label>
+                    <input type="number" name="display_order" value="{{ opt.display_order }}" min="0" max="999" required class="form-control form-control-sm" />
+                  </div>
+                  {% if group.group_key == 'colour' %}
+                  <div class="col-6 col-md-2">
+                    <label class="form-label small fw-semibold mb-1">Swatch Hex</label>
+                    <input type="text" name="colour_hex" value="{{ opt.colour_hex }}" maxlength="7" placeholder="#502636" class="form-control form-control-sm" />
+                  </div>
+                  {% endif %}
+                  {% if group.supports_product_assignment %}
+                    {% if group.is_custom_group %}
+                    <input type="hidden" name="assignment_mode" value="explicit" />
+                    {% else %}
+                    <div class="col-12 col-md-4">
+                      <label class="form-label small fw-semibold mb-1">Matching Rule</label>
+                      <select
+                        name="assignment_mode"
+                        class="form-select form-select-sm js-assignment-mode-toggle"
+                        data-target="#editPicker-{{ opt.option_key }}"
+                      >
+                        <option value="auto" {% if opt.assignment_mode != 'explicit' %}selected{% endif %}>Automatic from Product Field</option>
+                        <option value="explicit" {% if opt.assignment_mode == 'explicit' %}selected{% endif %}>Explicit Abaya Assignment</option>
+                      </select>
+                    </div>
+                    {% endif %}
+                  {% endif %}
+                  <div class="col-12 d-flex flex-wrap gap-3 pt-1">
+                    <div class="form-check">
+                      <input type="checkbox" name="is_active" id="active-{{ opt.option_key }}" class="form-check-input" {% if opt.filter_enabled %}checked{% endif %} />
+                      <label class="form-check-label small" for="active-{{ opt.option_key }}">Active</label>
+                    </div>
+                    <div class="form-check">
+                      <input type="checkbox" name="show_when_empty" id="empty-{{ opt.option_key }}" class="form-check-input" {% if opt.show_when_empty %}checked{% endif %} />
+                      <label class="form-check-label small" for="empty-{{ opt.option_key }}">Show when 0 products</label>
+                    </div>
+                  </div>
+                  {% if group.supports_product_assignment %}
+                  <div class="col-12 mt-2 {% if not group.is_custom_group and opt.assignment_mode != 'explicit' %}d-none{% endif %} js-product-picker" id="editPicker-{{ opt.option_key }}">
+                    <div class="border rounded p-2 bg-white">
+                      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <div>
+                          <span class="small fw-semibold">Assigned Matching Abayas</span>
+                          <span class="text-muted small ms-1">(Only checked storefront-visible abayas will appear when customers select this option)</span>
+                        </div>
+                        <span class="badge text-bg-light border text-dark js-picker-count">0 selected</span>
+                      </div>
+                      <div class="d-flex flex-wrap gap-2 mb-2">
+                        <input type="search" class="form-control form-control-sm flex-grow-1 js-picker-search" style="max-width: 320px;" placeholder="Filter abayas by name, collection, or material..." />
+                        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 js-picker-select-visible">Select Visible</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 js-picker-clear">Clear All</button>
+                      </div>
+                      <div class="row g-1" style="max-height: 220px; overflow-y: auto;">
+                        {% for prod in assignable_products %}
+                        <div class="col-12 col-md-6 js-picker-item" data-search="{{ prod.name|lower }} {{ prod.collection_name|lower }} {{ prod.material|lower }} {{ prod.style|lower }}">
+                          <label class="form-check small mb-0">
+                            <input
+                              type="checkbox"
+                              name="assigned_product_slugs"
+                              value="{{ prod.slug }}"
+                              class="form-check-input js-picker-checkbox"
+                              {% if opt.assignment_mode == 'explicit' %}
+                                {% if prod.slug in opt.assigned_product_slugs %}checked{% endif %}
+                              {% else %}
+                                {% if prod.slug in opt.matching_product_slugs %}checked{% endif %}
+                              {% endif %}
+                            />
+                            <span class="form-check-label">
+                              <strong>{{ prod.name }}</strong>
+                              <span class="text-muted">· {{ prod.collection_name }}</span>
+                              {% if not prod.is_published %}<span class="badge text-bg-secondary ms-1">Hidden</span>{% endif %}
+                            </span>
+                          </label>
+                        </div>
+                        {% empty %}
+                        <div class="col-12 small text-muted">No abayas found in the catalogue yet.</div>
+                        {% endfor %}
+                      </div>
+                    </div>
+                  </div>
+                  {% endif %}
+                  <div class="col-12 d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top mt-2">
+                    <span class="text-muted" style="font-size: 0.76rem;">
+                      {% if group.is_custom_group %}
+                        Option key <code>{{ opt.value }}</code> is used in storefront filter URLs.
+                      {% else %}
+                        Product field matching value <code>{{ opt.value }}</code> stays unchanged so existing abaya records remain intact.
+                      {% endif %}
+                    </span>
+                    <button type="submit" class="btn btn-sm luna-btn-plum">Save Option</button>
+                  </div>
+                </form>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5" class="text-center text-muted py-4">
+                No options found in this filter group yet. Add an option on the left and assign matching abayas.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Safe Deactivation Warning Modals for Linked / In-Use Options -->
+{% if group.source_type != 'price_range' %}
+  {% for opt in group.options %}
+    {% if not opt.is_custom or opt.product_count > 0 %}
+      {% if opt.filter_enabled %}
+      <div class="modal fade" id="deactivateOptModal-{{ opt.option_key }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h3 class="modal-title h6 fw-bold">Deactivate Filter Option: {{ opt.label }}</h3>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body small">
+              {% if opt.product_count > 0 %}
+              <div class="alert alert-warning py-2 mb-3">
+                <strong>Impact Warning:</strong> This filter option is currently linked to
+                <strong>{{ opt.product_count }} abaya{{ opt.product_count|pluralize }}</strong> in the catalogue.
+              </div>
+              {% endif %}
+              <p class="mb-2">
+                Deactivating <strong>{{ opt.label }}</strong> will hide it from the storefront Shop Filters sidebar so customers can no longer filter by it.
+              </p>
+              <p class="text-muted mb-0">
+                <strong>Data Safety Guarantee:</strong> No abayas, product attributes, categories, or collections will be deleted or modified. You can re-activate this filter option at any time.
+              </p>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+              <form method="post" action="{% url 'atelier_admin:shop_filter_option_remove' group.group_key opt.option_key %}" class="m-0">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-danger">Confirm Safe Deactivation</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
+
+<script>
+(function () {
+  function initProductPicker(picker) {
+    var searchInput = picker.querySelector(".js-picker-search");
+    var countBadge = picker.querySelector(".js-picker-count");
+    var selectVisibleBtn = picker.querySelector(".js-picker-select-visible");
+    var clearBtn = picker.querySelector(".js-picker-clear");
+
+    function updateCount() {
+      if (!countBadge) return;
+      var checked = picker.querySelectorAll(".js-picker-checkbox:checked").length;
+      countBadge.textContent = checked + " selected";
+    }
+
+    picker.querySelectorAll(".js-picker-checkbox").forEach(function (cb) {
+      cb.addEventListener("change", updateCount);
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener("input", function () {
+        var q = (searchInput.value || "").trim().toLowerCase();
+        picker.querySelectorAll(".js-picker-item").forEach(function (item) {
+          var haystack = (item.dataset.search || "").toLowerCase();
+          item.classList.toggle("d-none", Boolean(q) && haystack.indexOf(q) === -1);
+        });
+      });
+    }
+
+    if (selectVisibleBtn) {
+      selectVisibleBtn.addEventListener("click", function () {
+        picker.querySelectorAll(".js-picker-item:not(.d-none) .js-picker-checkbox").forEach(function (cb) {
+          cb.checked = true;
+        });
+        updateCount();
+      });
+    }
+
+    if (clearBtn) {
+      clearBtn.addEventListener("click", function () {
+        picker.querySelectorAll(".js-picker-checkbox").forEach(function (cb) {
+          cb.checked = false;
+        });
+        updateCount();
+      });
+    }
+
+    updateCount();
+  }
+
+  document.querySelectorAll(".js-product-picker").forEach(initProductPicker);
+
+  document.querySelectorAll(".js-assignment-mode-toggle").forEach(function (selectEl) {
+    function syncPickerVisibility() {
+      var targetSel = selectEl.dataset.target;
+      if (!targetSel) return;
+      var targetEl = document.querySelector(targetSel);
+      if (!targetEl) return;
+      targetEl.classList.toggle("d-none", selectEl.value !== "explicit");
+    }
+    selectEl.addEventListener("change", syncPickerVisibility);
+    syncPickerVisibility();
+  });
+})();
+</script>
+{% endblock %}
