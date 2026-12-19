@@ -542,8 +542,8 @@ The following credentials are provided for the lecturer to test the application:
 | Account Type | Username / Access | Login Details |
 |---|---|---|
 | Customer & Admin Login | Customer & Admin login | OTP: `12345` |
-| Atelier Admin | `a202403099@gmail.com` | Password: `****` |
-| Super User | `a202403099` | Password: `****` |
+| Atelier Admin | `a202403099@gmail.com` | Password: `a1234` |
+| Djange Super User username | `a202403099` | Password: `a1234` |
 
 **Note:** The actual administrator passwords will be provided to the lecturer separately.
 ---
